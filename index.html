@@ -1,0 +1,2097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gym Log">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Gym Log</title>
+<style>
+/* ============ Design tokens: iOS system colours, light + dark ============ */
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7;            /* grouped background */
+  --bg2: #ffffff;           /* cards / grouped rows */
+  --bg3: #f2f2f7;           /* inset fills inside cards */
+  --fill: rgba(118,118,128,.12);
+  --fill2: rgba(118,118,128,.2);
+  --label: #000000;
+  --label2: rgba(60,60,67,.62);
+  --label3: rgba(60,60,67,.32);
+  --sep: rgba(60,60,67,.24);
+  --tint: #248a3d;          /* iOS accessible green */
+  --on-tint: #ffffff;
+  --tint-soft: rgba(52,199,89,.14);
+  --orange: #c93400;
+  --orange-soft: rgba(255,149,0,.15);
+  --red: #d70015;
+  --red-soft: rgba(255,59,48,.12);
+  --material: rgba(249,249,249,.8);
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+  --r: 12px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --rounded: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --bg2: #1c1c1e; --bg3: #2c2c2e;
+    --fill: rgba(118,118,128,.24); --fill2: rgba(118,118,128,.36);
+    --label: #ffffff; --label2: rgba(235,235,245,.62); --label3: rgba(235,235,245,.32);
+    --sep: rgba(84,84,88,.6);
+    --tint: #30d158; --on-tint: #000000; --tint-soft: rgba(48,209,88,.16);
+    --orange: #ff9f0a; --orange-soft: rgba(255,159,10,.16);
+    --red: #ff453a; --red-soft: rgba(255,69,58,.16);
+    --material: rgba(28,28,30,.78); --shadow: none;
+  }
+}
+
+/* ============ Base. rem = the iPhone's Dynamic Type body size (17px default) ============ */
+html { font-size: 17px; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: var(--bg); }
+@supports (font: -apple-system-body) { html { font: -apple-system-body; } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; background: var(--bg); color: var(--label); line-height: 1.29;
+  font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
+  padding: var(--safe-t) 0 calc(var(--safe-b) + 5.2rem);
+}
+main { max-width: 680px; margin: 0 auto; padding: 0 1rem; }
+h1, h2, h3, p { margin: 0; }
+p + p { margin-top: .5rem; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+b, strong { font-weight: 600; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; border: 0; background: none; padding: 0; }
+.hidden { display: none !important; }
+.sub { color: var(--label2); }
+.foot { font-size: .76rem; color: var(--label2); }
+.caps { font-size: .76rem; color: var(--label2); text-transform: uppercase; letter-spacing: .02em; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ============ Large-title navigation ============ */
+.nav { padding: .9rem .25rem .6rem; }
+.nav .eyebrow { font-size: .76rem; font-weight: 600; color: var(--label2); text-transform: uppercase; letter-spacing: .02em; }
+.nav h1 { font-size: 2rem; font-weight: 700; letter-spacing: .01em; line-height: 1.2; }
+.nav .sub { font-size: .88rem; margin-top: .1rem; }
+
+/* ============ Buttons ============ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 44px; padding: .55rem 1rem; border-radius: var(--r);
+  font-weight: 600; font-size: 1rem; text-align: center; transition: opacity .1s, transform .1s;
+}
+.btn:active { opacity: .7; }
+.btn.filled { background: var(--tint); color: var(--on-tint); }
+.btn.gray { background: var(--fill); color: var(--tint); }
+.btn.gray.plainlabel { color: var(--label); }
+.btn.plain { color: var(--tint); padding-left: .25rem; padding-right: .25rem; }
+.btn.red { color: var(--red); }
+.btn.gray.red { background: var(--red-soft); }
+.btn.big { min-height: 52px; font-size: 1.06rem; border-radius: 14px; }
+.btn.wide { width: 100%; }
+.btn.small { min-height: 36px; padding: .35rem .8rem; font-size: .88rem; border-radius: 10px; }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.btn .s2 { font-weight: 400; opacity: .8; font-size: .82rem; }
+.btnstack { display: flex; flex-direction: column; gap: .6rem; }
+.btnrow { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ============ Grouped lists (iOS inset grouped) ============ */
+.gtitle { font-size: .76rem; color: var(--label2); text-transform: uppercase; letter-spacing: .02em; padding: 1.4rem 1rem .4rem; display: flex; gap: .5rem; }
+.gtitle .right { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.group { background: var(--bg2); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
+.gfoot { font-size: .76rem; color: var(--label2); padding: .45rem 1rem 0; }
+.group + .group { margin-top: 1rem; }
+.row {
+  position: relative; display: flex; align-items: center; gap: .75rem; min-height: 44px;
+  padding: .66rem 1rem; width: 100%; text-align: left; background: var(--bg2);
+}
+.row + .row::before { content: ""; position: absolute; top: 0; left: 1rem; right: 0; height: .5px; background: var(--sep); }
+.row.inset + .row::before, .row + .row.inset::before { left: 3.3rem; }
+button.row:active, .row.tap:active { background: var(--fill); }
+.row .main { flex: 1; min-width: 0; }
+.row .t { display: block; }
+.row .d { display: block; font-size: .82rem; color: var(--label2); margin-top: .08rem; }
+.row .v { color: var(--label2); text-align: right; flex: none; }
+.row .chev { flex: none; width: 8px; height: 13px; opacity: .3; }
+.row .chev::before { content: ""; display: block; width: 8px; height: 8px; border: solid var(--label); border-width: 2px 2px 0 0; transform: rotate(45deg) translate(-2px, 2px); }
+.row.tint .t { color: var(--tint); }
+.row.danger .t { color: var(--red); }
+.row .check { color: var(--tint); font-weight: 700; font-size: 1.1rem; flex: none; width: 1.2rem; text-align: center; }
+.row input[type=number], .row input[type=text].val, .row input[type=date] {
+  border: 0; background: var(--fill); border-radius: 8px; padding: .35rem .6rem; text-align: right; width: 6.5rem; font-variant-numeric: tabular-nums;
+}
+.row input[type=date] { width: auto; }
+.row .unit { color: var(--label2); }
+.body { padding: .9rem 1rem; }
+.body ul { list-style: disc; padding-left: 1.2rem; }
+.body li { margin: .3rem 0; }
+.body p { margin: .4rem 0; }
+
+/* iOS switch */
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--fill2); position: relative; margin: 0; transition: background .2s; cursor: pointer; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18), 0 0 1px rgba(0,0,0,.2); transition: transform .2s; }
+.switch:checked { background: #34c759; }
+.switch:checked::after { transform: translateX(20px); }
+.switch:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+
+/* segmented control */
+.seg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; gap: 2px; }
+.seg button { flex: 1; border-radius: 7px; padding: .38rem .7rem; font-weight: 500; font-size: .88rem; min-height: 32px; }
+.seg button.on { background: var(--bg2); font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+@media (prefers-color-scheme: dark) { .seg button.on { background: #636366; } }
+
+/* check circle (Reminders style) */
+.circle { flex: none; width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--label3); display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s; }
+.circle.on { background: var(--tint); border-color: var(--tint); }
+.circle.on::after { content: ""; width: .32rem; height: .6rem; border: solid var(--on-tint); border-width: 0 2.2px 2.2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.circles { display: flex; gap: .35rem; flex: none; }
+.row.done .t { color: var(--label2); }
+
+/* ============ Notices ============ */
+.notice { background: var(--bg2); border-radius: var(--r); padding: .9rem 1rem; margin-top: 1rem; display: flex; gap: .8rem; box-shadow: var(--shadow); }
+.notice .ic { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .95rem; }
+.notice.orange .ic { background: var(--orange-soft); color: var(--orange); }
+.notice.red .ic { background: var(--red-soft); color: var(--red); }
+.notice.green .ic { background: var(--tint-soft); color: var(--tint); }
+.notice .main { flex: 1; min-width: 0; }
+.notice h3 { font-size: 1rem; font-weight: 600; }
+.notice p { font-size: .88rem; color: var(--label2); margin-top: .2rem; }
+.notice .items { margin-top: .4rem; font-size: .94rem; }
+.notice .items li { padding: .15rem 0; }
+.notice .btnrow { margin-top: .7rem; }
+.urgent { background: var(--red-soft); color: var(--label); border-radius: var(--r); padding: .85rem 1rem; font-size: .94rem; display: flex; gap: .7rem; margin-top: .4rem; }
+.urgent::before { content: "!"; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+
+/* pills */
+.pill { display: inline-flex; align-items: center; gap: .25rem; border-radius: 99px; padding: .1rem .5rem; font-size: .76rem; font-weight: 600; background: var(--fill); color: var(--label2); vertical-align: .08em; white-space: nowrap; }
+.pill.orange { background: var(--orange-soft); color: var(--orange); }
+.pill.red { background: var(--red-soft); color: var(--red); }
+.pill.green { background: var(--tint-soft); color: var(--tint); }
+
+/* ============ Today ============ */
+.hero { background: var(--bg2); border-radius: 18px; padding: 1.1rem 1.1rem 1rem; margin-top: .6rem; box-shadow: var(--shadow); }
+.hero .caps { font-weight: 600; }
+.hero h2 { font-size: 1.65rem; font-weight: 700; margin-top: .1rem; letter-spacing: .005em; }
+.hero .meta { color: var(--label2); font-size: .88rem; margin-top: .15rem; }
+.hero .effort { margin-top: .75rem; }
+.hero .btn.big { margin-top: .9rem; }
+.hero .others { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.hero .others .btn { flex: 1 1 auto; }
+.hero details { margin-top: .6rem; }
+.hero summary { color: var(--tint); font-weight: 500; font-size: .94rem; cursor: pointer; list-style: none; padding: .3rem 0; }
+.hero summary::-webkit-details-marker { display: none; }
+.hero details[open] summary .sh-more { display: none; }
+.hero details:not([open]) summary .sh-less { display: none; }
+.plist li { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; border-top: .5px solid var(--sep); font-size: .94rem; }
+.plist li:first-child { border-top: 0; }
+.plist .pt { margin-left: auto; color: var(--label2); font-size: .82rem; white-space: nowrap; }
+.plist li.parked { color: var(--label3); text-decoration: line-through; }
+.donehead { display: flex; gap: .7rem; align-items: center; }
+.bigcheck { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--tint); color: var(--on-tint); display: flex; align-items: center; justify-content: center; flex: none; }
+.bigcheck::after { content: ""; width: .5rem; height: .95rem; border: solid var(--on-tint); border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -2px); }
+.effort { display: flex; gap: .55rem; align-items: baseline; font-size: .94rem; color: var(--label); }
+.effort .lbl { flex: none; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--orange); background: var(--orange-soft); padding: .16rem .45rem; border-radius: 6px; position: relative; top: -.08em; }
+.wk-effort { margin: .9rem .25rem 0; }
+.meter { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; margin-top: .4rem; }
+.meter i { display: block; height: 100%; background: var(--tint); border-radius: 3px; }
+.statrow { display: flex; align-items: baseline; gap: .5rem; }
+.statrow .num { font-family: var(--rounded); font-weight: 700; font-size: 1.2rem; }
+
+/* ============ Welcome ============ */
+.welcome { min-height: calc(100vh - 7rem); display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 2rem .5rem; max-width: 420px; margin: 0 auto; }
+.appicon { width: 88px; height: 88px; border-radius: 20px; margin: 0 auto 1.2rem; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+.welcome h1 { font-size: 2rem; font-weight: 700; }
+.welcome .lead { color: var(--label2); margin: .5rem 0 1.8rem; font-size: 1.06rem; }
+.welcome .or { color: var(--label2); font-size: .82rem; margin: 1.6rem 0 .3rem; }
+
+/* ============ Workout ============ */
+.wnav {
+  position: sticky; top: 0; z-index: 30; margin: 0 -1rem; padding: calc(var(--safe-t) + .55rem) 1rem .55rem;
+  background: var(--material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: .5px solid var(--sep);
+}
+body:has(.wnav) { padding-top: 0; }
+.wnav .top { display: flex; align-items: center; gap: .6rem; }
+.wnav h1 { font-size: 1.2rem; font-weight: 700; line-height: 1.15; }
+.wnav .sub { font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wnav .titles { flex: 1; min-width: 0; }
+.wnav .btn.plain { font-weight: 600; font-size: 1.06rem; }
+
+.restbar { display: none; margin-top: .5rem; border-radius: 13px; padding: .35rem .55rem .35rem .45rem; background: var(--bg2); align-items: center; gap: .7rem; box-shadow: var(--shadow); }
+.restbar.on { display: flex; }
+.restbar .ring { flex: none; width: 2.3rem; height: 2.3rem; }
+.restbar .ring circle { fill: none; stroke-width: 5; }
+.restbar .ring .trk { stroke: var(--fill2); }
+.restbar .ring .val { stroke: var(--tint); stroke-linecap: round; transition: stroke-dashoffset .9s linear; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.restbar .rt { font-family: var(--rounded); font-weight: 700; font-size: 1.5rem; line-height: 1; min-width: 3.6rem; }
+.restbar .rl { flex: 1; min-width: 0; font-size: .82rem; color: var(--label2); }
+.restbar .rl b { display: block; color: var(--label); font-size: .94rem; }
+.restbar.next { background: var(--tint-soft); }
+.restbar.next .rl b { color: var(--tint); }
+.restbar.go { background: var(--tint); color: var(--on-tint); }
+.restbar.go .rl, .restbar.go .rl b { color: var(--on-tint); }
+.restbar.go .ring .trk { stroke: rgba(255,255,255,.35); }
+.restbar.go .ring .val { stroke: var(--on-tint); }
+.restbar .btn.small { background: var(--fill); color: inherit; }
+.xcard, .member { scroll-margin-top: 8.2rem; }
+.warmup { scroll-margin-top: 8.2rem; }
+
+.wsec { margin-top: 1rem; }
+.xcard { background: var(--bg2); border-radius: 16px; margin-top: .75rem; box-shadow: var(--shadow); overflow: hidden; }
+.xcard.closed { display: flex; gap: .75rem; align-items: center; padding: .75rem 1rem; width: 100%; text-align: left; }
+.xcard.closed:active { background: var(--fill); }
+.xcard.closed .main { flex: 1; min-width: 0; }
+.xcard.closed .t { font-weight: 600; display: block; }
+.xcard.closed .d { display: block; font-size: .82rem; color: var(--label2); margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xcard.closed.isdone { background: transparent; box-shadow: none; border: .5px solid var(--sep); }
+.xcard.closed.isdone .t { color: var(--label2); }
+.prog { flex: none; font-family: var(--rounded); font-weight: 700; font-size: .94rem; color: var(--label2); }
+.prog.full { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--tint); display: flex; align-items: center; justify-content: center; }
+.prog.full::after { content: ""; width: .3rem; height: .58rem; border: solid var(--on-tint); border-width: 0 2.2px 2.2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.slot { flex: none; min-width: 1.9rem; height: 1.6rem; padding: 0 .35rem; border-radius: 8px; background: var(--fill); color: var(--label2); font-size: .76rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.slot.on { background: var(--tint); color: var(--on-tint); }
+
+.sshead { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem 0; font-size: .76rem; font-weight: 600; color: var(--tint); text-transform: uppercase; letter-spacing: .03em; }
+.member { padding: .9rem 1rem 1rem; }
+.member + .member { border-top: .5px solid var(--sep); }
+.member.mini { display: flex; gap: .75rem; align-items: center; padding: .75rem 1rem; width: 100%; text-align: left; }
+.member.mini:active { background: var(--fill); }
+.member.mini .main { flex: 1; min-width: 0; }
+.member.mini .t { font-weight: 600; display: block; }
+.member.mini .d { display: block; font-size: .82rem; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xhead { display: flex; gap: .7rem; align-items: flex-start; }
+.xhead .main { flex: 1; min-width: 0; }
+.xhead h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.22; }
+.xtarget { margin-top: .2rem; color: var(--label2); font-size: .88rem; }
+.xtarget b { color: var(--label); }
+.upnext { font-size: .7rem; font-weight: 700; color: var(--tint); text-transform: uppercase; letter-spacing: .04em; }
+.more { flex: none; width: 2.2rem; height: 2.2rem; margin: -.3rem -.5rem 0 0; border-radius: 50%; color: var(--tint); display: flex; align-items: center; justify-content: center; }
+.more:active { background: var(--fill); }
+.more svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+.alts { margin-top: .1rem; }
+.alts .seg { display: inline-flex; max-width: 100%; }
+.alts .seg button { flex: 0 1 auto; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xlast { margin-top: .8rem; background: var(--bg3); border-radius: 10px; padding: .55rem .75rem; font-size: .88rem; }
+.xlast .when { color: var(--label2); }
+.xlast .val { font-weight: 600; }
+.xlast .note { color: var(--label2); font-style: italic; margin-top: .15rem; }
+.adv { margin-top: .25rem; font-weight: 600; font-size: .88rem; display: flex; gap: .35rem; align-items: flex-start; }
+.adv.up { color: var(--tint); }
+.adv.up::before { content: "↑"; font-weight: 800; }
+.adv.hold { color: var(--label); }
+.adv.first { color: var(--label2); font-weight: 400; }
+
+.sets { margin-top: .75rem; border-radius: 10px; overflow: hidden; }
+.setrow { display: flex; width: 100%; align-items: center; gap: .7rem; padding: .55rem .2rem; text-align: left; border-top: .5px solid var(--sep); min-height: 44px; }
+.setrow:first-child { border-top: 0; }
+.setrow:active { background: var(--fill); }
+.setrow .n { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tint-soft); color: var(--tint); font-size: .76rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.setrow.warm .n { background: var(--fill); color: var(--label2); }
+.setrow .a { font-family: var(--rounded); font-weight: 700; font-size: 1.06rem; }
+.setrow .w { color: var(--label2); font-weight: 500; }
+.setrow .tags { margin-left: auto; display: flex; gap: .3rem; flex-wrap: wrap; justify-content: flex-end; }
+.emeta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.emeta .pill { font-size: .82rem; padding: .25rem .6rem; }
+
+.logger { margin-top: .9rem; padding-top: .9rem; border-top: .5px solid var(--sep); }
+.steppers { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.stepper { background: var(--bg3); border-radius: 14px; padding: .5rem .4rem .45rem; text-align: center; min-width: 0; }
+.st-label { font-size: .7rem; font-weight: 600; color: var(--label2); text-transform: uppercase; letter-spacing: .04em; }
+.st-row { display: flex; align-items: center; gap: .2rem; margin-top: .2rem; }
+.st-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--bg2); color: var(--tint); font-size: 1.6rem; font-weight: 400; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); }
+@media (prefers-color-scheme: dark) { .st-btn { background: var(--fill2); } }
+.st-btn:active { transform: scale(.92); }
+.st-val {
+  flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; text-align: center; outline: none;
+  font-family: var(--rounded); font-weight: 700; font-size: 1.75rem; padding: .1rem 0; border-radius: 8px; caret-color: var(--tint);
+}
+.st-val:focus { background: var(--bg2); }
+.st-val::placeholder { color: var(--label3); font-weight: 600; font-size: 1.1rem; }
+.st-unit { font-size: .76rem; color: var(--label2); margin-top: .1rem; min-height: 1em; }
+.toggles { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
+.tg { border-radius: 99px; padding: .42rem .78rem; min-height: 36px; background: var(--fill); font-size: .85rem; font-weight: 500; }
+.tg[aria-pressed=true] { background: var(--tint); color: var(--on-tint); font-weight: 600; }
+.tg.red[aria-pressed=true] { background: var(--red); color: #fff; }
+.tg.orange[aria-pressed=true] { background: var(--orange); color: #fff; }
+.painpick { margin-top: .7rem; background: var(--bg3); border-radius: 12px; padding: .6rem; }
+.painpick .caps { margin-bottom: .45rem; display: flex; }
+.painpick .caps .btn { margin-left: auto; min-height: 0; padding: 0; font-size: .82rem; text-transform: none; letter-spacing: 0; }
+.pgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .35rem; }
+.pgrid button { min-height: 44px; border-radius: 10px; background: var(--bg2); font-family: var(--rounded); font-weight: 700; font-size: 1.06rem; }
+.pgrid button.lo { color: var(--orange); }
+.pgrid button.hi { color: var(--red); }
+.pgrid button.on { background: var(--orange); color: #fff; }
+.pgrid button.on.hi { background: var(--red); }
+.pgrid button.zero.on { background: var(--label2); color: var(--bg2); }
+.noteedit { margin-top: .7rem; display: flex; gap: .5rem; }
+.noteedit input { flex: 1; min-width: 0; border: 0; background: var(--bg3); border-radius: 10px; padding: .6rem .75rem; outline: none; font-size: 1rem; }
+.logbtn { margin-top: .8rem; }
+.samebtn { margin-top: .5rem; }
+.util { display: flex; gap: .45rem; align-items: center; margin-top: .7rem; flex-wrap: wrap; }
+.util .tg { min-height: 34px; padding: .35rem .8rem; font-size: .82rem; }
+.typedlink { margin-left: auto; font-size: .82rem; color: var(--label2); padding: .4rem .1rem; min-height: 34px; }
+.lin { width: 100%; border: 0; background: var(--bg3); border-radius: 12px; padding: .75rem .85rem; outline: none; font: 600 1.06rem/1.2 ui-monospace, "SF Mono", Menlo, monospace; }
+.lin:focus { box-shadow: 0 0 0 2px var(--tint); }
+.echo { font-size: .82rem; color: var(--label2); margin-top: .4rem; }
+.echo:empty { display: none; }
+.echo.err { color: var(--red); }
+.keys { display: flex; gap: .4rem; margin-top: .55rem; overflow-x: auto; scrollbar-width: none; }
+.keys::-webkit-scrollbar { display: none; }
+.keys button { flex: none; min-width: 44px; height: 40px; border-radius: 10px; background: var(--fill); font: 600 1rem ui-monospace, "SF Mono", Menlo, monospace; padding: 0 .6rem; }
+.alldone { text-align: center; padding: 1.2rem; color: var(--label2); }
+.warmup summary { list-style: none; cursor: pointer; }
+.warmup summary::-webkit-details-marker { display: none; }
+.warmup summary .row { pointer-events: none; }
+.warmup summary .chev { transition: transform .2s; }
+.warmup[open] summary .chev { transform: rotate(90deg); }
+
+/* ============ History / exercise ============ */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .8rem; }
+.tile { background: var(--bg2); border-radius: 12px; padding: .65rem .75rem; }
+.tile .k { font-size: .7rem; color: var(--label2); text-transform: uppercase; letter-spacing: .03em; font-weight: 600; }
+.tile .x { font-family: var(--rounded); font-weight: 700; font-size: 1.2rem; margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .x small { font-size: .7rem; color: var(--label2); font-weight: 600; }
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 70px; padding: .8rem 1rem .5rem; }
+.chart i { flex: 1; max-width: 22px; border-radius: 4px 4px 2px 2px; background: var(--orange); min-height: 3px; }
+.chart i.hi { background: var(--red); }
+.chart i.zero { background: var(--fill2); }
+.search { width: 100%; border: 0; background: var(--fill); border-radius: 10px; padding: .5rem .8rem; outline: none; font-size: 1rem; min-height: 36px; margin-top: .3rem; }
+
+/* plan tables */
+.prow { display: flex; gap: .7rem; align-items: baseline; }
+.prow .slot { height: 1.45rem; }
+.prow .cue { display: block; font-size: .76rem; color: var(--label2); margin-top: .1rem; }
+.row.off { opacity: .45; }
+pre.help { white-space: pre-wrap; margin: 0; font: .76rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--label2); }
+details.disc > summary { list-style: none; cursor: pointer; }
+details.disc > summary::-webkit-details-marker { display: none; }
+details.disc[open] > summary .chev { transform: rotate(90deg); }
+
+/* ============ Tab bar ============ */
+#tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around;
+  background: var(--material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-top: .5px solid var(--sep); padding: .3rem .4rem calc(var(--safe-b) + .2rem);
+}
+#tabs button { flex: 1; color: var(--label2); padding: .2rem 0 .1rem; font-size: .6rem; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: .15rem; position: relative; min-height: 46px; }
+#tabs svg { width: 1.6rem; height: 1.6rem; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#tabs button.on { color: var(--tint); }
+#tabs button.on svg { stroke-width: 2.1; }
+#tabs .dot { position: absolute; top: .2rem; left: calc(50% + .65rem); width: .5rem; height: .5rem; border-radius: 50%; background: var(--red); }
+
+/* ============ Sheet ============ */
+.sheet { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.35); animation: fade .2s; }
+.sheet-panel {
+  position: relative; background: var(--bg); border-radius: 14px 14px 0 0; width: 100%; max-width: 680px; margin: 0 auto;
+  max-height: calc(100% - var(--safe-t) - 2rem); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: .45rem 1rem calc(var(--safe-b) + 1.2rem); animation: up .28s cubic-bezier(.2,.9,.3,1);
+}
+@media (prefers-color-scheme: dark) { .sheet-panel { background: #1c1c1e; } .sheet-panel .group, .sheet-panel .row, .sheet-panel .tile, .sheet-panel .xcard { background: #2c2c2e; } .sheet-panel .stepper { background: #2c2c2e; } }
+.sheet-panel.full { height: calc(100% - var(--safe-t) - .8rem); display: flex; flex-direction: column; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--label3); margin: 0 auto .6rem; }
+.shead { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin-bottom: .2rem; }
+.shead h2 { flex: 1; font-size: 1.06rem; font-weight: 600; text-align: center; }
+.shead .btn.plain { min-width: 4.5rem; }
+.shead .btn.plain:first-child { justify-content: flex-start; }
+.shead .btn.plain:last-child { justify-content: flex-end; }
+.stitle { font-size: 1.65rem; font-weight: 700; margin: .2rem .25rem .1rem; }
+textarea.plan-text {
+  flex: 1; width: 100%; min-height: 200px; resize: none; border: 0; outline: none; border-radius: var(--r); padding: .75rem;
+  background: var(--bg2); font: .8rem/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-wrap: normal; overflow-x: auto;
+}
+@media (prefers-color-scheme: dark) { textarea.plan-text { background: #2c2c2e; } }
+textarea.note-in { width: 100%; min-height: 5rem; border: 0; outline: none; border-radius: var(--r); padding: .75rem; background: var(--bg2); }
+.check-out { max-height: 28%; overflow-y: auto; font-size: .82rem; margin: .6rem .2rem; }
+.check-out div { padding: .15rem 0; }
+.check-out .e { color: var(--red); }
+.check-out .w { color: var(--orange); }
+.check-out .ok { color: var(--tint); font-weight: 600; }
+
+#toast {
+  position: fixed; left: 50%; top: calc(var(--safe-t) + .6rem); z-index: 70; transform: translate(-50%, -150%);
+  background: var(--material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  color: var(--label); border-radius: 99px; padding: .6rem 1.1rem; font-weight: 600; font-size: .88rem;
+  box-shadow: 0 8px 30px rgba(0,0,0,.18), 0 0 0 .5px var(--sep); display: flex; gap: .9rem; align-items: center;
+  max-width: calc(100% - 2rem); opacity: 0; visibility: hidden; transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .2s, visibility .2s;
+}
+#toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+#toast button { color: var(--tint); font-weight: 700; padding: .2rem 0; }
+@keyframes up { from { transform: translateY(100%); } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-contrast: more) { :root { --sep: rgba(60,60,67,.5); --label2: rgba(60,60,67,.85); } }
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) { :root { --sep: rgba(235,235,245,.4); --label2: rgba(235,235,245,.85); } }
+:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; border-radius: 6px; }
+input:focus-visible, textarea:focus-visible { outline: none; }
+
+</style>
+</head>
+<body>
+<main id="view"></main>
+
+<nav id="tabs" aria-label="Sections">
+  <button data-a="tab" data-t="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Today<span class="dot hidden" id="tabDot" aria-label="workout in progress"></span></button>
+  <button data-a="tab" data-t="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>History</button>
+  <button data-a="tab" data-t="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg>Plan</button>
+  <button data-a="tab" data-t="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/></svg>Settings</button>
+</nav>
+
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sheet-bg" data-a="closeSheet"></div><div class="sheet-panel" id="sheetPanel"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* core.js — pure logic, no DOM: plan parsing, log-line parsing, formatting, progression.
+   Loaded in the browser as a global `Core`, and in node for tests. */
+var Core = (function () {
+  'use strict';
+
+  /* ---------------- small helpers ---------------- */
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  const trimNum = n => String(Math.round(n * 100) / 100);
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------------- dates (local, YYYY-MM-DD) ---------------- */
+  const iso = d => { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const parseISO = s => { const p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+  const addDays = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return iso(d); };
+  const weekOf = (start, date) => { if (!start) return 1; const d = daysBetween(start, date); return d < 0 ? 1 : Math.floor(d / 7) + 1; };
+
+  /* ---------------- targets: 3x8-12, 2x10/side, 3x30s, 3x30m/side ---------------- */
+  const TARGET_RE = /^(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*(s|sec|secs|m)?\s*(?:\/\s*(side|leg|arm|s))?$/i;
+  function parseTarget(t) {
+    const m = TARGET_RE.exec(String(t || '').trim());
+    if (!m) return null;
+    const u = (m[4] || '').toLowerCase();
+    let lo = +m[2], hi = m[3] ? +m[3] : lo;
+    if (hi < lo) { const x = lo; lo = hi; hi = x; }
+    let side = m[5] ? m[5].toLowerCase() : null;
+    if (side === 's') side = 'side';
+    return { sets: +m[1], lo, hi, u: u === 'm' ? 'm' : (u ? 's' : 'r'), side };
+  }
+  function fmtTarget(t) {
+    if (!t) return '';
+    const r = t.lo === t.hi ? trimNum(t.lo) : trimNum(t.lo) + '–' + trimNum(t.hi);
+    const unit = t.u === 's' ? ' s' : t.u === 'm' ? ' m' : '';
+    return t.sets + ' × ' + r + unit + (t.side ? ' / ' + t.side : '');
+  }
+
+  /* ---------------- conditions: if flag | if not flag | if test=value ---------------- */
+  function parseCond(s) {
+    const m = /^(not\s+|!)?\s*([\w-]+)\s*(?:=\s*([\w-]+))?$/i.exec(String(s).trim());
+    if (!m) return null;
+    return { neg: !!m[1], id: m[2].toLowerCase(), val: m[3] ? m[3].toLowerCase() : null };
+  }
+  function condOK(c, st) {
+    if (!c) return true;
+    st = st || {};
+    let r;
+    if (c.val != null) r = !!(st.tests && st.tests[c.id] && st.tests[c.id].v === c.val);
+    else r = !!(st.flags && st.flags[c.id]);
+    return c.neg ? !r : r;
+  }
+
+  /* ---------------- plan parsing ---------------- */
+  const splitBar = s => s.split('|').map(x => x.trim());
+
+  function parsePlan(text) {
+    const P = {
+      title: '', subtitle: '', rest: 90, painOk: 3,
+      effort: [], unlocks: [], counts: [], tests: [], avoid: [], allowFirst: [], urgent: '', painNote: '', painMonth: '',
+      sections: [], errors: [], warnings: []
+    };
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    let sec = null, lastNum = 0;
+    const err = (i, msg) => P.errors.push({ line: i + 1, msg });
+    const warn = (i, msg) => P.warnings.push({ line: i + 1, msg });
+
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i], line = raw.trim();
+      if (!line) { if (sec && sec.kind === 'info') sec.lines.push(''); continue; }
+      if (line.startsWith('//')) continue;
+
+      const h = /^##\s+(.+)$/.exec(line);
+      if (h) {
+        let name = h[1].trim(), tag = null;
+        const tm = /\[(\w+)\]\s*$/.exec(name);
+        if (tm) { tag = tm[1].toLowerCase(); name = name.slice(0, tm.index).trim(); }
+        let kind = tag === 'day' || tag === 'workout' ? 'day' : tag === 'warmup' ? 'warmup' : tag === 'daily' ? 'daily'
+          : tag === 'info' ? 'info' : tag ? null : (/^day\b/i.test(name) ? 'day' : 'info');
+        if (!kind) { warn(i, 'Unknown tag [' + tag + '] — shown as text. Tags: [day] [warmup] [daily] [info]'); kind = 'info'; }
+        sec = { kind, name, id: norm(name), items: [], lines: [], line: i + 1 };
+        if (P.sections.some(s => s.id === sec.id)) err(i, 'Two sections are called "' + name + '"');
+        P.sections.push(sec);
+        lastNum = 0;
+        continue;
+      }
+
+      if (!sec) { headerLine(line, i); continue; }
+      if (sec.kind === 'info') { sec.lines.push(raw.replace(/\s+$/, '')); continue; }
+      if (sec.kind === 'day') { dayLine(line, i); continue; }
+      checkLine(line, i);
+    }
+
+    function headerLine(line, i) {
+      let t;
+      if ((t = /^#\s+(.+)$/.exec(line))) { P.title = t[1].trim(); return; }
+      if ((t = /^>\s*(.*)$/.exec(line))) { P.subtitle = (P.subtitle ? P.subtitle + ' ' : '') + t[1].trim(); return; }
+      const kv = /^([a-z][\w-]*)\s*:\s*(.*)$/i.exec(line);
+      if (!kv) { err(i, 'Not sure what this line is. Put it under a "## Section" heading, or write it as "key: value".'); return; }
+      const key = kv[1].toLowerCase(), val = kv[2].trim(), parts = splitBar(val);
+      let m, n;
+      switch (key) {
+        case 'rest':
+          n = parseFloat(val);
+          if (!(n > 0)) err(i, 'rest: needs seconds, e.g. "rest: 90"'); else P.rest = n;
+          break;
+        case 'pain-ok':
+          n = parseFloat(val);
+          if (!(n >= 0 && n <= 10)) err(i, 'pain-ok: needs a number 0–10'); else P.painOk = n;
+          break;
+        case 'effort':
+          m = /^week\s*(\d+)$/i.exec(parts[0]);
+          if (!m || !parts[1]) err(i, 'Write it as "effort: week 1 | Stop each set with ~3 reps left"');
+          else P.effort.push({ week: +m[1], text: parts.slice(1).join(' | ') });
+          break;
+        case 'unlock': {
+          if (!/^[\w-]+$/.test(parts[0] || '') || !parts[1]) { err(i, 'Write it as "unlock: id | label | week 5 | condition"'); break; }
+          const u = { id: parts[0].toLowerCase(), label: parts[1], week: null, cond: '' };
+          for (let j = 2; j < parts.length; j++) {
+            if ((m = /^week\s*(\d+)$/i.exec(parts[j]))) u.week = +m[1];
+            else u.cond += (u.cond ? ' ' : '') + parts[j];
+          }
+          P.unlocks.push(u);
+          break;
+        }
+        case 'count': {
+          if (!parts[0] || !parts[1]) { err(i, 'Write it as "count: label | words to match | weekly target"'); break; }
+          const c = { label: parts[0], match: parts[1].split(',').map(norm).filter(Boolean), target: null, over: {} };
+          for (let j = 2; j < parts.length; j++) {
+            if ((m = /^(\d+)$/.exec(parts[j]))) c.target = +m[1];
+            else if ((m = /^([\w-]+)\s*:\s*(\d+)$/.exec(parts[j]))) c.over[m[1].toLowerCase()] = +m[2];
+            else warn(i, 'Ignored "' + parts[j] + '" in count');
+          }
+          P.counts.push(c);
+          break;
+        }
+        case 'test': {
+          if (!/^[\w-]+$/.test(parts[0] || '') || !parts[1]) { err(i, 'Write it as "test: id | label | instructions | value = meaning | value = meaning"'); break; }
+          const t2 = { id: parts[0].toLowerCase(), label: parts[1], text: '', options: [] };
+          for (let j = 2; j < parts.length; j++) {
+            if ((m = /^([\w-]+)\s*=\s*(.+)$/.exec(parts[j]))) t2.options.push({ v: m[1].toLowerCase(), text: m[2].trim() });
+            else t2.text += (t2.text ? ' ' : '') + parts[j];
+          }
+          if (t2.options.length < 2) err(i, 'A test needs at least two "value = meaning" answers');
+          P.tests.push(t2);
+          break;
+        }
+        case 'avoid': P.avoid.push(...val.split(',').map(norm).filter(Boolean)); break;
+        case 'allow-first': P.allowFirst.push(...val.split(',').map(norm).filter(Boolean)); break;
+        case 'urgent': P.urgent = (P.urgent ? P.urgent + ' ' : '') + val; break;
+        case 'pain-note': P.painNote = val; break;
+        case 'pain-month': P.painMonth = val; break;
+        default: err(i, 'Unknown setting "' + key + ':"');
+      }
+    }
+
+    function dayLine(line, i) {
+      const dm = /^(\d+)([a-z]?)[.)]?\s+(.+)$/i.exec(line);
+      let num, letter, rest;
+      if (dm) { num = +dm[1]; letter = dm[2].toLowerCase(); rest = dm[3]; } else { num = lastNum + 1; letter = ''; rest = line; }
+      lastNum = num;
+      const f = splitBar(rest);
+      const names = f[0].split(/\s+\/\s+/).map(s => s.trim()).filter(Boolean);
+      if (!names.length) { err(i, 'Missing exercise name'); return; }
+      let target = null;
+      if (f[1]) {
+        target = parseTarget(f[1]);
+        if (!target) err(i, 'Can\'t read the target "' + f[1] + '". Examples: 3x8-12 · 2x10/side · 3x30s · 3x30m/side');
+      }
+      const item = { slot: num + letter, num, letter, names, target, over: {}, cond: null, cue: '', line: i + 1 };
+      for (let j = 2; j < f.length; j++) {
+        const x = f[j];
+        let om;
+        if (/^if\s+/i.test(x)) {
+          item.cond = parseCond(x.replace(/^if\s+/i, ''));
+          if (!item.cond) err(i, 'Can\'t read the condition "' + x + '"');
+        } else if ((om = /^([\w-]+)\s*:\s*(\d+\s*[x×].*)$/i.exec(x)) && parseTarget(om[2])) {
+          item.over[om[1].toLowerCase()] = parseTarget(om[2]);
+        } else if (x) item.cue += (item.cue ? ' ' : '') + x;
+      }
+      sec.items.push(item);
+    }
+
+    function checkLine(line, i) {
+      const f = splitBar(line);
+      const item = { name: f[0], dose: f[1] || '', times: 1, cond: null, note: '', line: i + 1 };
+      for (let j = 2; j < f.length; j++) {
+        let m;
+        if ((m = /^x\s*(\d+)$/i.exec(f[j]))) item.times = Math.min(+m[1], 6);
+        else if (/^if\s+/i.test(f[j])) { item.cond = parseCond(f[j].replace(/^if\s+/i, '')); if (!item.cond) err(i, 'Can\'t read the condition "' + f[j] + '"'); }
+        else if (f[j]) item.note += (item.note ? ' ' : '') + f[j];
+      }
+      if (!item.name) { err(i, 'Missing item name'); return; }
+      sec.items.push(item);
+    }
+
+    /* ---- whole-plan checks ---- */
+    if (!P.title) { P.title = 'Untitled plan'; P.warnings.push({ line: 1, msg: 'No "# Title" line — called it "Untitled plan"' }); }
+    P.days = P.sections.filter(s => s.kind === 'day');
+    P.warmups = P.sections.filter(s => s.kind === 'warmup');
+    P.dailies = P.sections.filter(s => s.kind === 'daily');
+    P.infos = P.sections.filter(s => s.kind === 'info');
+    if (!P.days.length) P.errors.push({ line: 1, msg: 'Add at least one workout: a "## Day A" heading with exercises under it' });
+    P.days.forEach(d => { if (!d.items.length) P.warnings.push({ line: d.line, msg: d.name + ' has no exercises' }); });
+    P.effort.sort((a, b) => a.week - b.week);
+
+    const flagIds = new Set(P.unlocks.map(u => u.id));
+    const tests = {}; P.tests.forEach(t => { tests[t.id] = t; });
+    P.sections.forEach(s => s.items.forEach(it => {
+      const c = it.cond;
+      if (c) {
+        if (c.val != null) {
+          if (!tests[c.id]) P.warnings.push({ line: it.line, msg: 'No test called "' + c.id + '"' });
+          else if (!tests[c.id].options.some(o => o.v === c.val)) P.warnings.push({ line: it.line, msg: 'Test "' + c.id + '" has no answer "' + c.val + '"' });
+        } else if (!flagIds.has(c.id)) P.warnings.push({ line: it.line, msg: 'No unlock called "' + c.id + '"' });
+      }
+      Object.keys(it.over || {}).forEach(k => { if (!flagIds.has(k)) P.warnings.push({ line: it.line, msg: 'No unlock called "' + k + '"' }); });
+    }));
+    P.counts.forEach(c => Object.keys(c.over).forEach(k => { if (!flagIds.has(k)) P.warnings.push({ line: 1, msg: 'count "' + c.label + '": no unlock called "' + k + '"' }); }));
+    return P;
+  }
+
+  /* group consecutive items that share a number and have letters (2a, 2b) into supersets */
+  function groupItems(items) {
+    const out = [];
+    items.forEach(it => {
+      const g = out[out.length - 1];
+      if (g && it.letter && g[0].letter && g[0].num === it.num) g.push(it); else out.push([it]);
+    });
+    return out;
+  }
+
+  /* what a day looks like today, given flags/tests/parked */
+  function resolveDay(day, st) {
+    st = st || {};
+    const parked = new Set((st.parked || []).map(norm));
+    const out = [];
+    day.items.forEach(it => {
+      if (!condOK(it.cond, st)) return;
+      let target = it.target;
+      Object.keys(it.over).forEach(k => { if (st.flags && st.flags[k]) target = it.over[k]; });
+      const live = it.names.filter(n => !parked.has(norm(n)));
+      out.push({ slot: it.slot, num: it.num, letter: it.letter, names: live.length ? live : it.names, target, cue: it.cue, parked: !live.length });
+    });
+    return out;
+  }
+  const effortFor = (P, week) => { let e = null; P.effort.forEach(x => { if (x.week <= week) e = x; }); return e; };
+  const countTarget = (c, st) => { let t = c.target; Object.keys(c.over).forEach(k => { if (st && st.flags && st.flags[k]) t = c.over[k]; }); return t; };
+  function nextDay(P, lastId) {
+    if (!P.days.length) return null;
+    const i = P.days.findIndex(d => d.id === lastId);
+    return P.days[i === -1 ? 0 : (i + 1) % P.days.length];
+  }
+  function wordHit(name, term) {
+    const t = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^a-z0-9])' + t + '([^a-z0-9]|s\\b|$)').test(norm(name));
+  }
+  function avoidCheck(P, name) {
+    if (!name) return null;
+    const first = P.allowFirst.find(t => wordHit(name, t));
+    if (first) return { kind: 'first', term: first };
+    const a = P.avoid.find(t => wordHit(name, t));
+    return a ? { kind: 'avoid', term: a } : null;
+  }
+
+  /* ---------------- log lines: "12@40, 12, 11!  p2 // note" ---------------- */
+  function parseAmount(s, defU) {
+    let m;
+    s = s.trim();
+    if ((m = /^(\d{1,2}):(\d{2})$/.exec(s))) return { n: +m[1] * 60 + +m[2], u: 's' };
+    if ((m = /^:(\d{1,3})$/.exec(s))) return { n: +m[1], u: 's' };
+    if ((m = /^(\d+(?:\.\d+)?)\s*(s|sec|secs|m|r|reps?)?$/i.exec(s))) {
+      const u = (m[2] || '').toLowerCase();
+      return { n: +m[1], u: !u ? defU : (u[0] === 's' ? 's' : u === 'm' ? 'm' : 'r') };
+    }
+    return null;
+  }
+  function parseIntensity(s) {
+    let m;
+    s = s.trim().toLowerCase();
+    if ((m = /^bw\s*(?:([+-])\s*(\d+(?:\.\d+)?))?\s*(kg|lbs?)?$/.exec(s)))
+      return { w: m[1] ? (m[1] === '-' ? -1 : 1) * +m[2] : 0, bw: true, wu: m[3] ? (m[3][0] === 'k' ? 'kg' : 'lb') : null };
+    if ((m = /^(\d+(?:\.\d+)?)\s*(kg|lbs?)?$/.exec(s))) {
+      const w = +m[1];
+      return { w: w === 0 ? null : w, bw: false, wu: m[2] ? (m[2][0] === 'k' ? 'kg' : 'lb') : null };
+    }
+    return null;
+  }
+  /* ctx: { u: default amount unit 'r'|'s'|'m', side: bool, inherit: {w,bw,wu,side} } */
+  function parseLine(text, ctx) {
+    ctx = ctx || {};
+    const defU = ctx.u || 'r';
+    const out = { sets: [], pain: null, note: '', error: null, empty: false };
+    let s = String(text || '');
+    const ni = s.indexOf('//');
+    if (ni !== -1) { out.note = s.slice(ni + 2).trim(); s = s.slice(0, ni); }
+    s = s.replace(/(^|[\s,])p\s*(10|\d)(?=$|[\s,])/gi, (_, pre, n) => { out.pain = +n; return pre; });
+    let prev = ctx.inherit || null;
+    const toks = s.split(',');
+    for (let ti = 0; ti < toks.length; ti++) {
+      const orig = toks[ti].trim();
+      let t = orig;
+      if (!t) continue;
+      let warm = false, mark = null, side = false, count = 1, mm;
+      if (/^w\s*(?=[\d:])/i.test(t)) { warm = true; t = t.replace(/^w\s*/i, ''); }
+      for (let guard = 0; guard < 6; guard++) {
+        if ((mm = /[!~]$/.exec(t))) { mark = mm[0]; t = t.slice(0, -1).trim(); }
+        else if (/\/\s*s(ide)?$/i.test(t)) { side = true; t = t.replace(/\/\s*s(ide)?$/i, '').trim(); }
+        else if ((mm = /\s*[x×]\s*(\d+)$/i.exec(t)) && mm.index > 0) { count = +mm[1]; t = t.slice(0, mm.index).trim(); }
+        else break;
+      }
+      const at = t.indexOf('@');
+      let left = (at === -1 ? t : t.slice(0, at)).trim();
+      const right = at === -1 ? null : t.slice(at + 1);
+      if (/\/\s*s(ide)?$/i.test(left)) { side = true; left = left.replace(/\/\s*s(ide)?$/i, '').trim(); }
+      if ((mm = /\s*[x×]\s*(\d+)$/i.exec(left)) && mm.index > 0) { count = +mm[1]; left = left.slice(0, mm.index).trim(); }
+      const amt = parseAmount(left, defU);
+      if (!amt) { out.error = 'Can\'t read "' + orig + '"'; return out; }
+      let inten;
+      if (right !== null) {
+        inten = parseIntensity(right);
+        if (!inten) { out.error = 'Can\'t read the weight in "' + orig + '"'; return out; }
+      } else if (prev) inten = { w: prev.w, bw: prev.bw, wu: prev.wu };
+      else inten = { w: null, bw: false, wu: null };
+      const sd = side || (right === null && prev ? !!prev.side : false) || !!ctx.side;
+      if (count < 1 || count > 20) { out.error = 'That\'s a lot of sets: "' + orig + '"'; return out; }
+      for (let k = 0; k < count; k++) out.sets.push({ n: amt.n, u: amt.u, w: inten.w, bw: inten.bw, wu: inten.wu, side: sd, mark, warm });
+      prev = { w: inten.w, bw: inten.bw, wu: inten.wu, side: sd };
+    }
+    out.empty = !out.sets.length && out.pain == null && !out.note;
+    return out;
+  }
+
+  /* ---------------- formatting ---------------- */
+  const sameInt = (a, b) => a.w === b.w && !!a.bw === !!b.bw && (a.wu || null) === (b.wu || null) && !!a.side === !!b.side;
+  const sameSet = (a, b) => sameInt(a, b) && a.n === b.n && a.u === b.u && (a.mark || null) === (b.mark || null) && !!a.warm === !!b.warm;
+  function fmtAmt(st) {
+    if (st.u === 's') return st.n >= 60 ? Math.floor(st.n / 60) + ':' + pad(Math.round(st.n % 60)) : trimNum(st.n) + 's';
+    if (st.u === 'm') return trimNum(st.n) + 'm';
+    return trimNum(st.n);
+  }
+  function fmtInt(st) {
+    if (st.bw) return 'bw' + (st.w > 0 ? '+' + trimNum(st.w) : st.w < 0 ? '-' + trimNum(-st.w) : '') + (st.wu || '');
+    if (st.w == null) return '0';
+    return trimNum(st.w) + (st.wu || '');
+  }
+  /* grammar-valid line, e.g. "12@40x2, 11!" — parseLine(fmtLine(x)) reproduces x */
+  function fmtLine(sets) {
+    const parts = [];
+    let prev = null;
+    for (let i = 0; i < sets.length;) {
+      const st = sets[i];
+      let k = 1;
+      while (i + k < sets.length && sameSet(sets[i + k], st)) k++;
+      let tok = (st.warm ? 'w' : '') + fmtAmt(st);
+      if (!prev || !sameInt(prev, st)) {
+        if (st.w != null || st.bw) tok += '@' + fmtInt(st);
+        else if (prev) tok += '@0';
+        if (st.side) tok += '/s';
+      }
+      if (k > 1) tok += 'x' + k;
+      if (st.mark) tok += st.mark;
+      parts.push(tok);
+      prev = st;
+      i += k;
+    }
+    return parts.join(', ');
+  }
+  function intText(st, unit) {
+    if (st.bw) return 'bw' + (st.w > 0 ? ' + ' + trimNum(st.w) : st.w < 0 ? ' − ' + trimNum(-st.w) : '') + (st.w ? ' ' + (st.wu || unit || '') : '');
+    if (st.w == null) return '';
+    return trimNum(st.w) + ((st.wu || unit) ? ' ' + (st.wu || unit) : '');
+  }
+  /* human line, e.g. "12, 12, 11 @ 40 lb /side" */
+  function fmtPretty(sets, unit) {
+    const groups = [];
+    (sets || []).forEach(st => {
+      const g = groups[groups.length - 1];
+      if (g && sameInt(g.s, st) && !!g.s.warm === !!st.warm) g.list.push(st); else groups.push({ s: st, list: [st] });
+    });
+    return groups.map(g => {
+      const amts = g.list.map(x => fmtAmt(x) + (x.mark || '')).join(', ');
+      const it = intText(g.s, unit);
+      return (g.s.warm ? 'warm-up ' : '') + amts + (it ? ' @ ' + it : '') + (g.s.side ? ' /side' : '');
+    }).join(' · ');
+  }
+
+  /* ---------------- progression ---------------- */
+  const working = sets => (sets || []).filter(s => !s.warm);
+  const loadKey = s => (s.bw ? 100000 + (s.w || 0) : (s.w == null ? -1 : s.w));
+  function advise(prevSets, target, inc, unit) {
+    const ws = working(prevSets);
+    if (!ws.length) return { kind: 'first', text: 'First time — pick a load that leaves the reps your effort cue asks for.' };
+    const top = ws.reduce((a, b) => (loadKey(b) > loadKey(a) ? b : a));
+    const at = ws.filter(s => s.w === top.w && !!s.bw === !!top.bw && (s.wu || null) === (top.wu || null));
+    const load = { w: top.w, bw: !!top.bw, wu: top.wu || null };
+    const amts = at.map(s => fmtAmt(s));
+    if (!target) return Object.assign({ kind: 'info', text: '' }, load);
+    const hit = at.length >= target.sets && at.every(s => s.n >= target.hi);
+    if (hit) {
+      if (top.w == null || (top.bw && !top.w)) return Object.assign({ kind: 'up', text: 'Top of the range on every set — add load or make it harder.' }, load);
+      const nw = Math.round((top.w + inc) * 100) / 100;
+      const up = { w: nw, bw: load.bw, wu: load.wu };
+      return Object.assign({ kind: 'up', text: 'Top of the range on every set → go up to ' + intText(up, unit) + '.', from: load }, up);
+    }
+    const it = intText(top, unit);
+    return Object.assign({ kind: 'hold', beat: amts, text: (it ? 'Stay at ' + it + ' and beat ' : 'Beat ') + amts.join(' / ') + '.' }, load);
+  }
+  const e1rm = s => (s.u !== 'r' || s.bw || s.w == null || s.n < 1 || s.warm ? null : s.w * (1 + s.n / 30));
+  const bestE1rm = sets => (sets || []).reduce((b, s) => { const e = e1rm(s); return e && e > b ? e : b; }, 0);
+
+  /* ---------------- tiny markdown: "- bullets", **bold**, paragraphs ---------------- */
+  function mdLite(lines) {
+    let html = '', inList = false;
+    const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    lines.forEach(l => {
+      const t = l.trim();
+      const b = /^[-•*]\s+(.*)$/.exec(t);
+      if (b) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + inline(b[1]) + '</li>'; return; }
+      if (inList) { html += '</ul>'; inList = false; }
+      if (t) html += '<p>' + inline(t) + '</p>';
+    });
+    if (inList) html += '</ul>';
+    return html;
+  }
+
+  return {
+    norm, trimNum, pad, esc, iso, parseISO, daysBetween, addDays, weekOf,
+    parseTarget, fmtTarget, parseCond, condOK, parsePlan, groupItems, resolveDay, effortFor, countTarget, nextDay, avoidCheck,
+    parseLine, fmtLine, fmtPretty, fmtAmt, fmtInt, intText, sameInt, advise, working, e1rm, bestE1rm, mdLite
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+
+</script>
+<script>
+/* app.js — UI. Depends on Core (core.js). No plan is built in: you load your own. */
+(function () {
+  'use strict';
+  const C = Core, esc = C.esc;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const VERSION = '2.0.0';
+  const KEY = 'gymlog.v2';
+  const MORE_ICON = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+
+  /* ====================== storage ====================== */
+  const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+  function blankDB() {
+    return {
+      v: 1,
+      settings: { unit: 'lb', inc: 5, beep: false, wake: true, typed: false, lastBackup: null, lastBackupCount: 0, installDismissed: false },
+      plans: [], activePlan: null, exercises: {}, sessions: [], daily: {}, activeSession: null
+    };
+  }
+  const newPlanRecord = text => ({ id: uid(), text, start: null, flags: {}, tests: {}, parked: [], prompts: {}, created: C.iso() });
+  let DB, storageOK = true;
+  function load() {
+    try { const raw = localStorage.getItem(KEY); DB = raw ? JSON.parse(raw) : blankDB(); }
+    catch (e) { DB = blankDB(); storageOK = false; }
+    migrate();
+  }
+  function migrate() {
+    const b = blankDB();
+    for (const k in b) if (DB[k] === undefined) DB[k] = b[k];
+    for (const k in b.settings) if (DB.settings[k] === undefined) DB.settings[k] = b.settings[k];
+    DB.plans.forEach(p => { ['flags', 'tests', 'prompts'].forEach(k => { p[k] = p[k] || {}; }); p.parked = p.parked || []; });
+    if (!DB.plans.some(p => p.id === DB.activePlan)) DB.activePlan = DB.plans.length ? DB.plans[0].id : null;
+    if (DB.activeSession && !DB.sessions.some(s => s.id === DB.activeSession)) DB.activeSession = null;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(DB)); storageOK = true; }
+    catch (e) { storageOK = false; toast('Couldn’t save — storage is blocked or full. Back up now.', null, 6000); }
+  }
+  let persistAsked = false;
+  function requestPersist() {
+    if (persistAsked) return; persistAsked = true;
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* fine */ }
+  }
+
+  /* ====================== plan helpers ====================== */
+  const planCache = new Map();
+  function parsed(p) {
+    let c = planCache.get(p.id);
+    if (!c || c.text !== p.text) { c = { text: p.text, P: C.parsePlan(p.text) }; planCache.set(p.id, c); }
+    return c.P;
+  }
+  const NOPLAN = C.parsePlan('');
+  const plan = () => DB.plans.find(p => p.id === DB.activePlan) || null;
+  const PL = () => { const p = plan(); return p ? parsed(p) : NOPLAN; };
+  const today = () => C.iso();
+  const curWeek = () => { const p = plan(); return C.weekOf(p && p.start || today(), today()); };
+  const unit = () => DB.settings.unit;
+  const sess = id => DB.sessions.find(s => s.id === id);
+  const planNames = P => { const out = new Set(); P.days.forEach(d => d.items.forEach(it => it.names.forEach(n => out.add(C.norm(n))))); return out; };
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+  /* ====================== exercise data ====================== */
+  const exInfo = name => DB.exercises[C.norm(name)] || {};
+  const incFor = name => { const e = exInfo(name); return e.inc != null ? e.inc : DB.settings.inc; };
+  function setExInfo(name, patch) { const k = C.norm(name); DB.exercises[k] = Object.assign({}, DB.exercises[k], patch); }
+  function history(name, opt) {
+    opt = opt || {};
+    const k = C.norm(name), out = [];
+    for (let i = DB.sessions.length - 1; i >= 0; i--) {
+      const s = DB.sessions[i];
+      if (s.id === opt.exclude || (opt.before && s.date > opt.before)) continue;
+      s.entries.forEach(e => { if (C.norm(e.name) === k && (e.sets.length || e.pain != null || e.note)) out.push({ s, e }); });
+    }
+    return out.sort((a, b) => (a.s.date < b.s.date ? 1 : a.s.date > b.s.date ? -1 : 0));
+  }
+  const lastWorking = (name, opt) => history(name, opt).find(x => C.working(x.e.sets).length);
+  function knownNames() {
+    const seen = new Map();
+    DB.sessions.forEach(s => s.entries.forEach(e => { const k = C.norm(e.name); const v = seen.get(k); if (!v || v.date < s.date) seen.set(k, { name: e.name, date: s.date }); }));
+    DB.plans.forEach(p => parsed(p).days.forEach(d => d.items.forEach(it => it.names.forEach(n => { const k = C.norm(n); if (!seen.has(k)) seen.set(k, { name: n, date: '' }); }))));
+    return Array.from(seen.values()).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.name.localeCompare(b.name)));
+  }
+
+  /* ====================== dates ====================== */
+  const fmtDate = (d, long) => C.parseISO(d).toLocaleDateString(undefined, long ? { weekday: 'long', month: 'long', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
+  function rel(d, ref) {
+    const n = C.daysBetween(d, ref || today());
+    if (n === 0) return 'Today';
+    if (n === 1) return 'Yesterday';
+    if (n > 1 && n < 7) return C.parseISO(d).toLocaleDateString(undefined, { weekday: 'long' });
+    if (n >= 7 && n < 14) return 'Last ' + C.parseISO(d).toLocaleDateString(undefined, { weekday: 'short' });
+    return fmtDate(d);
+  }
+
+  /* ====================== UI state (not saved) ====================== */
+  const UI = { tab: 'today', histQuery: '', histMode: 'sessions', editSid: null, cur: null, curSid: null, member: {}, drafts: {}, painOpen: null, noteOpen: null, rest: null, edit: null, suggest: {} };
+  const viewSid = () => (UI.tab === 'history' && UI.editSid ? UI.editSid : DB.activeSession);
+
+  /* ====================== toast & sheet ====================== */
+  let toastT;
+  function toast(msg, action, ms) {
+    const t = $('#toast');
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (action ? '<button id="toastBtn">' + esc(action.label) + '</button>' : '');
+    if (action) $('#toastBtn').onclick = () => { t.classList.remove('show'); action.fn(); };
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), ms || (action ? 5000 : 2200));
+  }
+  function openSheet(html, opts) {
+    opts = opts || {};
+    const p = $('#sheetPanel');
+    p.className = 'sheet-panel' + (opts.full ? ' full' : '');
+    p.innerHTML = (opts.full ? '' : '<div class="grab"></div>') + html;
+    $('#sheet').classList.remove('hidden');
+    p.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    if (opts.mount) opts.mount(p);
+  }
+  function closeSheet() { $('#sheet').classList.add('hidden'); $('#sheetPanel').innerHTML = ''; document.body.style.overflow = ''; UI.edit = null; }
+  const sheetOpen = () => !$('#sheet').classList.contains('hidden');
+
+  /* ====================== root render ====================== */
+  function render() {
+    const host = $('#view');
+    $$('#tabs button').forEach(b => { const on = b.dataset.t === UI.tab; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+    $('#tabDot').classList.toggle('hidden', !DB.activeSession || UI.tab === 'today');
+    if (UI.tab === 'today') DB.activeSession ? renderSession(DB.activeSession, host) : plan() ? renderToday(host) : renderWelcome(host);
+    else if (UI.tab === 'history') UI.editSid && sess(UI.editSid) ? renderSession(UI.editSid, host) : renderHistory(host);
+    else if (UI.tab === 'plan') plan() ? renderPlan(host) : renderWelcome(host);
+    else renderMore(host);
+    tick(true);
+  }
+  function refresh() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+  /* ====================== WELCOME ====================== */
+  function renderWelcome(host) {
+    host.innerHTML = '<div class="welcome"><img class="appicon" src="icon-192.png" alt=""><h1>Gym Log</h1>'
+      + '<p class="lead">Load your workout plan to get started. Your plan and your log stay on this phone.</p>'
+      + '<div class="btnstack"><button class="btn filled big" data-a="importPlan">Import plan file</button>'
+      + '<button class="btn gray big" data-a="pastePlan">Paste plan text</button>'
+      + '<button class="btn plain" data-a="templatePlan">Start from a template</button></div>'
+      + '<p class="or">Moving from another phone?</p><button class="btn plain" data-a="restore">Restore from a backup</button>'
+      + installNotice() + '</div>';
+  }
+
+  /* ====================== TODAY ====================== */
+  function renderToday(host) {
+    const P = PL(), pl = plan(), week = curWeek();
+    let h = '<header class="nav"><div class="eyebrow">' + esc(fmtDate(today(), true)) + '</div><h1>Today</h1><div class="sub">' + esc(P.title) + ' · Week ' + week + '</div></header>';
+    h += installNotice() + painCheckNotice() + hero(pl, P, week) + unlockNotices(week) + painFlagNotice() + weekGroup(pl, P, week) + dailyGroups(pl, P) + backupNotice();
+    h += '<div style="text-align:center;padding:1.4rem 0 .6rem"><button class="btn plain" data-a="tab" data-t="plan">Plan, rules &amp; red flags</button></div>';
+    host.innerHTML = h;
+  }
+  const effortHTML = (eff, cls) => '<div class="effort ' + (cls || '') + '"><span class="lbl">Effort</span><span>' + esc(eff.text) + '</span></div>';
+  function relLower(d) { const r = rel(d); return /^(Today|Yesterday|Last )/.test(r) ? r[0].toLowerCase() + r.slice(1) : r; }
+  function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function isStandalone() { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
+  function notice(kind, icon, title, body, actions) {
+    return '<section class="notice ' + kind + '"><div class="ic" aria-hidden="true">' + icon + '</div><div class="main"><h3>' + title + '</h3>' + (body || '') + (actions ? '<div class="btnrow">' + actions + '</div>' : '') + '</div></section>';
+  }
+  function installNotice() {
+    let h = '';
+    if (!storageOK) h += notice('red', '!', 'Can’t save on this device', '<p>Private browsing or blocked storage? Nothing you log will be kept.</p>');
+    if (isIOS() && !isStandalone() && !DB.settings.installDismissed)
+      h += notice('orange', '↓', 'Add to Home Screen first', '<p>Tap <b>Share</b> → <b>Add to Home Screen</b>, then open it from there. The home-screen app has its own storage, so anything saved in this Safari tab stays behind.</p>', '<button class="btn gray small" data-a="dismissInstall">Got it</button>');
+    return h;
+  }
+  function painCheckNotice() {
+    const P = PL(), t = today();
+    const pc = DB.sessions.filter(s => s.done).reverse().find(s => s.date < t && C.daysBetween(s.date, t) <= 3 && !s.painNext && s.entries.some(e => e.pain > 0));
+    if (!pc) return '';
+    const items = '<ul class="items">' + pc.entries.filter(e => e.pain > 0).map(e => '<li>' + esc(e.name) + ' <span class="pill ' + (e.pain > P.painOk ? 'red' : 'orange') + '">' + e.pain + '/10</span></li>').join('') + '</ul>';
+    return notice('orange', '?', 'Pain check · ' + esc(rel(pc.date)), items + '<p>Is it gone today?</p>',
+      '<button class="btn filled small" data-a="painNext" data-s="' + pc.id + '" data-v="gone">Gone</button><button class="btn gray small" data-a="painNext" data-s="' + pc.id + '" data-v="still">Still there</button>');
+  }
+  function hero(pl, P, week) {
+    if (!P.days.length) return notice('red', '!', 'This plan has no workout days', '<p>Open the Plan tab to fix it.</p>');
+    const mine = DB.sessions.filter(s => s.done && s.planId === pl.id && s.day);
+    const last = mine[mine.length - 1];
+    const nd = C.nextDay(P, last ? last.day : null);
+    const eff = C.effortFor(P, week);
+    const doneToday = DB.sessions.filter(s => s.done && s.date === today());
+    const items = C.resolveDay(nd, pl), live = items.filter(i => !i.parked);
+    const others = P.days.filter(d => d !== nd).map(d => '<button class="btn gray small" data-a="start" data-d="' + esc(d.id) + '">' + esc(d.name) + '</button>').join('') + '<button class="btn gray small" data-a="start" data-d="">Empty</button>';
+    let h = '';
+    if (doneToday.length) {
+      const sets = doneToday.reduce((n, s) => n + s.entries.reduce((m, e) => m + C.working(e.sets).length, 0), 0);
+      h += '<section class="hero"><div class="donehead"><div class="bigcheck" aria-hidden="true"></div><div class="main"><div class="caps">Done today</div><h2 style="font-size:1.3rem">' + doneToday.map(s => esc(s.dayName)).join(' + ') + '</h2><div class="meta">' + plural(sets, 'working set') + '</div></div>'
+        + '<button class="btn gray small" data-a="openSession" data-s="' + doneToday[doneToday.length - 1].id + '">View</button></div>'
+        + '<details><summary><span class="sh-more">Start another workout</span><span class="sh-less">Hide</span></summary><div class="others">' + '<button class="btn gray small" data-a="start" data-d="' + esc(nd.id) + '">' + esc(nd.name) + '</button>' + others + '</div></details></section>';
+      return h;
+    }
+    h += '<section class="hero"><div class="caps">' + (last ? 'Up next' : 'First workout') + '</div><h2>' + esc(nd.name) + '</h2>'
+      + '<div class="meta">' + plural(live.length, 'exercise') + (P.warmups.length ? ' · warm-up first' : '') + (last ? ' · last workout ' + esc(relLower(last.date)) : '') + '</div>'
+      + (eff ? effortHTML(eff) : '')
+      + '<details><summary><span class="sh-more">Show exercises</span><span class="sh-less">Hide exercises</span></summary><ol class="plist">'
+      + items.map(it => '<li class="' + (it.parked ? 'parked' : '') + '"><span class="slot">' + esc(it.slot) + '</span><span>' + esc(it.names.join(' / ')) + '</span><span class="pt">' + esc(C.fmtTarget(it.target)) + '</span></li>').join('')
+      + '</ol></details>'
+      + '<button class="btn filled big wide" data-a="start" data-d="' + esc(nd.id) + '">Start ' + esc(nd.name) + '</button>'
+      + '<div class="others">' + others + '</div></section>';
+    return h;
+  }
+  function unlockNotices(week) {
+    const pl = plan(), P = PL(), t = today(), done = DB.sessions.filter(s => s.done);
+    return P.unlocks.map(u => {
+      if (pl.flags[u.id] !== undefined || !u.week || week < u.week || !done.length) return '';
+      if (pl.prompts[u.id] && C.daysBetween(pl.prompts[u.id], t) < 7) return '';
+      const words = []; P.counts.forEach(c => { if (c.over[u.id] != null) words.push(...c.match); });
+      let recent = '';
+      if (words.length) {
+        const rows = [];
+        done.slice().reverse().forEach(s => s.entries.forEach(e => { if (rows.length < 6 && words.some(w => C.norm(e.name).includes(w)) && C.working(e.sets).length) rows.push({ s, e }); }));
+        if (rows.length) recent = '<p>Recent pain on these: <b>' + rows.map(r => (r.e.pain == null ? '0' : r.e.pain) + (r.s.painNext && r.s.painNext.v === 'still' && r.e.pain > 0 ? ' (still there next day)' : '')).join(', ') + '</b></p>';
+      }
+      return notice('green', '↑', esc(u.label) + '?', (u.cond ? '<p>' + esc(u.cond) + '</p>' : '') + recent,
+        '<button class="btn filled small" data-a="unlock" data-id="' + esc(u.id) + '" data-v="1">Turn on</button><button class="btn gray small" data-a="unlock" data-id="' + esc(u.id) + '" data-v="later">Not yet</button>');
+    }).join('');
+  }
+  function longPain(name) {
+    const hs = history(name).filter(x => x.e.pain > 0 && C.daysBetween(x.s.date, today()) <= 42);
+    return hs.length >= 3 && C.daysBetween(hs[hs.length - 1].s.date, hs[0].s.date) >= 28;
+  }
+  function painFlagNotice() {
+    const P = PL(), t = today(), flagged = new Map();
+    DB.sessions.forEach(s => {
+      if (!s.done || C.daysBetween(s.date, t) > 14) return;
+      s.entries.forEach(e => {
+        const still = s.painNext && s.painNext.v === 'still' && e.pain > 0;
+        if (e.pain > P.painOk || still) flagged.set(C.norm(e.name), { name: e.name, pain: e.pain, date: s.date, still });
+      });
+    });
+    const longrun = knownNames().filter(k => longPain(k.name)).map(k => k.name);
+    if (!flagged.size && !longrun.length) return '';
+    let items = '<ul class="items">';
+    flagged.forEach(f => { items += '<li><button class="btn plain" style="min-height:0;padding:.1rem 0" data-a="exSheet" data-n="' + esc(f.name) + '">' + esc(f.name) + '</button> <span class="pill ' + (f.pain > P.painOk ? 'red' : 'orange') + '">' + f.pain + '/10</span> <span class="sub" style="font-size:.82rem">' + esc(rel(f.date)) + (f.still ? ' · still there next day' : '') + '</span></li>'; });
+    longrun.forEach(n => { items += '<li><button class="btn plain" style="min-height:0;padding:.1rem 0" data-a="exSheet" data-n="' + esc(n) + '">' + esc(n) + '</button> <span class="sub" style="font-size:.82rem">pain logged for over a month</span></li>'; });
+    items += '</ul>';
+    const notes = (longrun.length && P.painMonth ? '<p>' + esc(P.painMonth) + '</p>' : '') + (P.painNote ? '<p>' + esc(P.painNote) + '</p>' : '') + '<p>Open an exercise to park it.</p>';
+    return notice('red', '!', 'Pain to keep an eye on', items + notes);
+  }
+  function weekSets(pl, words, week) {
+    let n = 0;
+    DB.sessions.forEach(s => {
+      if (s.planId !== pl.id || C.weekOf(pl.start || s.date, s.date) !== week) return;
+      s.entries.forEach(e => { if (words.some(w => C.norm(e.name).includes(w))) n += C.working(e.sets).length; });
+    });
+    return n;
+  }
+  function weekGroup(pl, P, week) {
+    if (!pl.start) return '';
+    const wk = DB.sessions.filter(s => s.done && s.planId === pl.id && C.weekOf(pl.start, s.date) === week).length;
+    let rows = '<div class="row"><div class="main"><span class="t">Workouts</span></div><div class="statrow"><span class="num">' + wk + '</span><span class="sub">of ' + P.days.length + '</span></div></div>';
+    P.counts.forEach(c => {
+      const n = weekSets(pl, c.match, week), tg = C.countTarget(c, pl);
+      rows += '<div class="row"><div class="main"><span class="t">' + esc(c.label) + '</span>' + (tg ? '<div class="meter"><i style="width:' + Math.min(100, Math.round(n / tg * 100)) + '%"></i></div>' : '') + '</div><div class="statrow"><span class="num">' + n + '</span>' + (tg ? '<span class="sub">of ' + tg + '</span>' : '') + '</div></div>';
+    });
+    return '<div class="gtitle">This week</div><div class="group">' + rows + '</div>';
+  }
+  function dailyGroups(pl, P) {
+    const t = today();
+    return P.dailies.map(sec => {
+      const st = ((DB.daily[t] || {})[sec.id]) || {};
+      let total = 0, done = 0, rows = '';
+      const maxT = Math.max(1, ...sec.items.map(it => it.times || 1)), cw = 'style="width:calc(' + maxT + ' * 1.45rem + ' + (maxT - 1) + ' * .35rem)"';
+      sec.items.forEach(it => {
+        const c = it.cond;
+        if (c && c.val != null) {
+          const test = P.tests.find(x => x.id === c.id), res = pl.tests[c.id];
+          if (test && !res) { rows += '<button class="row tint" data-a="test" data-id="' + esc(c.id) + '"><div class="main"><span class="t">' + esc(test.label) + '</span><span class="d">Take it to see whether ' + esc(it.name.toLowerCase()) + ' is for you</span></div><span class="chev"></span></button>'; return; }
+          if (!C.condOK(c, pl)) { rows += '<button class="row" data-a="test" data-id="' + esc(c.id) + '"><div class="main"><span class="t sub">' + esc(it.name) + '</span><span class="d">Skipped after the ' + esc(test ? test.label.toLowerCase() : c.id) + ' · tap to retest</span></div></button>'; return; }
+        } else if (!C.condOK(c, pl)) return;
+        const n = st[it.name] || 0, all = n >= it.times;
+        total++; if (all) done++;
+        let circles = '';
+        for (let i = 0; i < it.times; i++) circles += '<span class="circle ' + (i < n ? 'on' : '') + '"></span>';
+        rows += '<button class="row inset ' + (all ? 'done' : '') + '" data-a="daily" data-sec="' + esc(sec.id) + '" data-n="' + esc(it.name) + '" data-x="' + it.times + '" aria-pressed="' + all + '"><span class="circles" ' + cw + '>' + circles + '</span><div class="main"><span class="t">' + esc(it.name) + '</span><span class="d">' + esc(it.dose) + (it.times > 1 ? ' · ' + it.times + '× a day' : '') + (it.note ? ' · ' + esc(it.note) : '') + '</span></div></button>';
+      });
+      return '<div class="gtitle">' + esc(sec.name) + '<span class="right">' + done + ' of ' + total + '</span></div><div class="group">' + rows + '</div>';
+    }).join('');
+  }
+  function backupNotice() {
+    const done = DB.sessions.filter(s => s.done).length, since = done - (DB.settings.lastBackupCount || 0);
+    if (!(since >= 3 || (since >= 1 && DB.settings.lastBackup && C.daysBetween(DB.settings.lastBackup, today()) >= 14))) return '';
+    return notice('green', '⇪', 'Back up your log', '<p>' + plural(since, 'workout') + ' since ' + (DB.settings.lastBackup ? 'your last backup' : 'you started') + '. Saves a file to iCloud Drive or wherever you like.</p>', '<button class="btn filled small" data-a="backup">Back up now</button>');
+  }
+
+  /* ====================== WORKOUT ====================== */
+  function startSession(dayId) {
+    const pl = plan(), P = PL(), t = today();
+    if (!pl.start) pl.start = t;
+    const s = { id: uid(), date: t, planId: pl.id, planTitle: P.title, day: null, dayName: 'Workout', week: C.weekOf(pl.start, t), warmup: null, entries: [], note: '', done: false, painNext: null };
+    if (dayId) {
+      const d = P.days.find(x => x.id === dayId);
+      s.day = d.id; s.dayName = d.name;
+      C.resolveDay(d, pl).filter(it => !it.parked).forEach(it => s.entries.push(entryFrom(it)));
+      const wu = P.warmups[0];
+      if (wu) s.warmup = { name: wu.name, items: wu.items.filter(it => C.condOK(it.cond, pl)).map(it => ({ name: it.name, dose: it.dose })), done: [] };
+    }
+    DB.sessions.push(s);
+    DB.activeSession = s.id;
+    Object.assign(UI, { rest: null, cur: null, curSid: s.id, member: {}, drafts: {}, painOpen: null, noteOpen: null });
+    save(); requestPersist(); wake(true);
+    render(); window.scrollTo(0, 0);
+  }
+  function entryFrom(it) {
+    return { id: uid(), slot: it.slot, num: it.num, letter: it.letter, names: it.names.slice(), name: pickAlt(it.names), target: it.target, cue: it.cue || '', sets: [], pain: null, note: '' };
+  }
+  function pickAlt(names) {
+    if (names.length < 2) return names[0];
+    let best = names[0], bd = '';
+    names.forEach(n => { const h = history(n)[0]; if (h && h.s.date > bd) { bd = h.s.date; best = n; } });
+    return best;
+  }
+  const entryDone = e => !!e.target && C.working(e.sets).length >= e.target.sets;
+  const groupsOf = s => C.groupItems(s.entries);
+  const groupOf = (s, e) => groupsOf(s).find(g => g.includes(e)) || [e];
+  function curKey(s) {
+    const gs = groupsOf(s);
+    if (UI.curSid !== s.id) { UI.curSid = s.id; UI.cur = null; UI.member = {}; UI.drafts = {}; }
+    if (UI.cur === '') return null;
+    if (UI.cur && gs.some(g => g[0].id === UI.cur)) return UI.cur;
+    const g = gs.find(g => !g.every(entryDone));
+    return g ? g[0].id : null;
+  }
+  function activeMember(g) {
+    const pick = UI.member[g[0].id] && g.find(e => e.id === UI.member[g[0].id]);
+    if (pick) return pick;
+    const open = g.filter(e => !entryDone(e));
+    const pool = open.length ? open : g;
+    return pool.reduce((a, b) => (C.working(b.sets).length < C.working(a.sets).length ? b : a));
+  }
+  function suggestionFor(s, e) {
+    const h = lastWorking(e.name, { exclude: s.id, before: s.date });
+    return { h, a: C.advise(h ? h.e.sets : [], e.target, incFor(e.name), unit()) };
+  }
+
+  function renderSession(sid, host) {
+    const s = sess(sid), live = !s.done, P = PL(), ck = curKey(s);
+    const eff = C.effortFor(P, s.week);
+    let h = '<header class="wnav"><div class="top"><div class="titles"><h1>' + esc(s.dayName) + '</h1><div class="sub">' + (s.date !== today() ? esc(fmtDate(s.date)) + ' · ' : '') + 'Week ' + s.week + ' · ' + esc(s.planTitle) + '</div></div>'
+      + (live ? '<button class="btn plain" data-a="finish">Finish</button>' : '<button class="btn plain" data-a="doneEdit"><b>Done</b></button>') + '</div>'
+      + (live ? '<div class="restbar" id="restbar" aria-live="off"></div>' : '<div class="sub" style="font-size:.82rem;margin-top:.3rem">Editing a past workout</div>') + '</header>';
+    if (live && eff) h += effortHTML(eff, 'wk-effort');
+    if (s.warmup) h += warmupGroup(s);
+    const gs = groupsOf(s);
+    gs.forEach(g => { h += g[0].id === ck ? openGroup(s, g) : closedGroup(s, g); });
+    if (!ck && gs.length && gs.every(g => g.every(entryDone))) h += '<div class="alldone">All planned sets done.</div>';
+    h += '<div class="btnstack" style="margin-top:1rem"><button class="btn gray wide" data-a="addEx">Add exercise</button>';
+    h += live ? '<button class="btn filled big wide" data-a="finish">Finish workout</button>' : '<button class="btn gray red wide" data-a="delSession" data-s="' + s.id + '">Delete this workout</button>';
+    h += '</div>';
+    host.innerHTML = h;
+  }
+  function warmupGroup(s) {
+    const w = s.warmup, n = w.items.length, d = w.items.filter((_, i) => w.done[i]).length, all = d >= n;
+    return '<details class="warmup" id="warmup" ' + (all ? '' : 'open') + '><summary><div class="gtitle">' + esc(w.name) + '<span class="right">' + d + ' of ' + n + (all ? ' ✓' : '') + '</span></div></summary><div class="group">'
+      + w.items.map((it, i) => '<button class="row inset ' + (w.done[i] ? 'done' : '') + '" data-a="wu" data-i="' + i + '" aria-pressed="' + !!w.done[i] + '"><span class="circle ' + (w.done[i] ? 'on' : '') + '"></span><div class="main"><span class="t">' + esc(it.name) + '</span><span class="d">' + esc(it.dose) + '</span></div></button>').join('')
+      + (all ? '' : '<button class="row tint" data-a="wuAll"><div class="main"><span class="t">Mark all done</span></div></button>') + '</div></details>';
+  }
+  function progText(e) { const n = C.working(e.sets).length; return e.target ? n + '/' + e.target.sets : n ? plural(n, 'set') : ''; }
+  function closedGroup(s, g) {
+    const done = g.every(entryDone);
+    const title = g.map(e => esc(e.name)).join(' + ');
+    const line = g.map(e => { if (e.sets.length) return C.fmtPretty(e.sets, unit()); const h = lastWorking(e.name, { exclude: s.id, before: s.date }); return h ? 'last ' + C.fmtPretty(C.working(h.e.sets), unit()) : C.fmtTarget(e.target); }).join('  ·  ');
+    const prog = done ? '<span class="prog full" aria-label="done"></span>' : '<span class="prog">' + g.map(progText).filter(Boolean).join(' · ') + '</span>';
+    return '<button class="xcard closed ' + (done ? 'isdone' : '') + '" data-a="openGroup" data-g="' + g[0].id + '"><span class="slot">' + esc(g.length > 1 ? String(g[0].num) : g[0].slot) + '</span><div class="main"><span class="t">' + title + '</span><span class="d">' + esc(line) + '</span></div>' + prog + '</button>';
+  }
+  function openGroup(s, g) {
+    const P = PL();
+    if (g.length === 1) return '<article class="xcard" id="g-' + g[0].id + '">' + memberHTML(s, g[0], true) + '</article>';
+    const act = activeMember(g);
+    return '<article class="xcard" id="g-' + g[0].id + '"><div class="sshead">Superset · rest ' + P.rest + ' s after ' + esc(g[g.length - 1].slot) + '</div>'
+      + g.map(e => e === act ? memberHTML(s, e, true, true) : miniMember(s, e)).join('') + '</article>';
+  }
+  function miniMember(s, e) {
+    const line = e.sets.length ? C.fmtPretty(e.sets, unit()) : C.fmtTarget(e.target);
+    return '<button class="member mini" data-a="pickMember" data-e="' + e.id + '"><span class="slot ' + (entryDone(e) ? 'on' : '') + '">' + esc(e.slot) + '</span><div class="main"><span class="t">' + esc(e.name) + '</span><span class="d">' + esc(line) + '</span></div><span class="prog">' + progText(e) + '</span></button>';
+  }
+  function memberHTML(s, e, open, inSuperset) {
+    const t = e.target, sg = suggestionFor(s, e), a = sg.a, P = PL();
+    UI.suggest[e.id] = a.w != null || a.bw ? { w: a.w == null ? null : a.w, bw: !!a.bw, wu: a.wu || null, side: false } : null;
+    const title = e.names.length > 1
+      ? '<div class="alts"><div class="seg" role="radiogroup" aria-label="Machine">' + e.names.map(n => '<button role="radio" aria-checked="' + (n === e.name) + '" class="' + (n === e.name ? 'on' : '') + '" data-a="alt" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>'
+      : '<h3>' + esc(e.name) + '</h3>';
+    let h = '<section class="member" data-e="' + e.id + '" id="m-' + e.id + '"><div class="xhead"><span class="slot">' + esc(e.slot) + '</span><div class="main">' + (inSuperset ? '<div class="upnext">Up now</div>' : '') + title
+      + '<div class="xtarget">' + (t ? '<b>' + esc(C.fmtTarget(t)) + '</b>' : 'No target') + (e.cue ? ' · ' + esc(e.cue) : '') + '</div></div>'
+      + '<button class="more" data-a="exMenu" aria-label="More about ' + esc(e.name) + '">' + MORE_ICON + '</button></div>';
+    if (sg.h) {
+      const le = sg.h.e;
+      h += '<div class="xlast"><span class="when">' + esc(rel(sg.h.s.date, s.date)) + ':</span> <span class="val">' + esc(C.fmtPretty(C.working(le.sets), unit())) + '</span>'
+        + (le.pain != null ? ' <span class="pill ' + (le.pain > P.painOk ? 'red' : le.pain ? 'orange' : '') + '">pain ' + le.pain + '</span>' : '')
+        + (le.note ? '<div class="note">“' + esc(le.note) + '”</div>' : '')
+        + (a.text ? '<div class="adv ' + a.kind + '">' + esc(a.text.replace(/^Top of the range on every set → go up to /, 'Go up to ').replace(/\.$/, '')) + '</div>' : '') + '</div>';
+    } else h += '<div class="xlast"><div class="adv first">' + esc(a.text) + '</div></div>';
+    if (e.sets.length) {
+      let k = 0;
+      h += '<ol class="sets">' + e.sets.map((st, i) => {
+        const num = st.warm ? 'W' : ++k;
+        const tags = (st.mark === '!' ? '<span class="pill red">failure</span>' : st.mark === '~' ? '<span class="pill green">easy</span>' : '') + (st.side ? '<span class="pill">per side</span>' : '');
+        return '<li><button class="setrow ' + (st.warm ? 'warm' : '') + '" data-a="editSet" data-i="' + i + '" aria-label="Edit set"><span class="n">' + num + '</span><span class="a">' + esc(amtWords(st)) + '</span><span class="w">' + esc(loadWords(st)) + '</span><span class="tags">' + tags + '</span></button></li>';
+      }).join('') + '</ol>';
+    }
+    if (e.pain != null || e.note) h += '<div class="emeta">' + (e.pain != null ? '<button class="pill ' + (e.pain > P.painOk ? 'red' : e.pain ? 'orange' : '') + '" data-a="painOpen">Pain ' + e.pain + '/10</button>' : '') + (e.note ? '<button class="pill" data-a="noteOpen">“' + esc(e.note) + '”</button>' : '') + '</div>';
+    if (open) h += loggerHTML(s, e, sg);
+    return h + '</section>';
+  }
+  function amtWords(st) { return st.u === 's' ? C.fmtAmt(st).replace(/s$/, ' s') : st.u === 'm' ? C.trimNum(st.n) + ' m' : st.n + (st.n === 1 ? ' rep' : ' reps'); }
+  function loadWords(st) {
+    const u = st.wu || unit();
+    if (st.bw) return st.w > 0 ? 'bodyweight + ' + C.trimNum(st.w) + ' ' + u : st.w < 0 ? 'bodyweight − ' + C.trimNum(-st.w) + ' ' + u : 'bodyweight';
+    return st.w == null ? '' : C.trimNum(st.w) + ' ' + u;
+  }
+
+  /* ---------- logging: buttons ---------- */
+  function freshDraft(s, e) {
+    const t = e.target, sg = suggestionFor(s, e), prevW = sg.h ? C.working(sg.h.e.sets) : [];
+    const ws = C.working(e.sets), k = ws.length, lastToday = ws[k - 1];
+    const u = t ? t.u : (prevW[0] ? prevW[0].u : 'r');
+    let amt = '', w = '', bw = false, side = !!(t && t.side);
+    if (lastToday) {
+      w = lastToday.w == null ? '' : lastToday.w; bw = !!lastToday.bw; side = !!lastToday.side;
+      amt = sg.a.kind !== 'up' && prevW[k] ? prevW[k].n : lastToday.n;
+    } else {
+      if (sg.a.w != null || sg.a.bw) { w = sg.a.w == null ? '' : sg.a.w; bw = !!sg.a.bw; }
+      if (prevW[0]) side = side || !!prevW[0].side;
+      amt = sg.a.kind === 'up' && t ? t.lo : (prevW[0] ? prevW[0].n : '');
+    }
+    if (bw && w === 0) w = '';
+    return { amt, w, bw, u, side, mark: null, warm: false };
+  }
+  function draft(dk) {
+    if (dk === 'edit') return UI.edit && UI.edit.d;
+    if (!UI.drafts[dk]) { const s = sess(viewSid()), e = s && s.entries.find(x => x.id === dk); if (!e) return null; UI.drafts[dk] = freshDraft(s, e); }
+    return UI.drafts[dk];
+  }
+  function nameForDk(dk) {
+    const s = sess(viewSid()), id = dk === 'edit' ? UI.edit.eid : dk, e = s && s.entries.find(x => x.id === id);
+    return e ? e.name : '';
+  }
+  const shown = v => (v === '' || v == null ? '' : C.trimNum(v));
+  function stepper(dk, f, label, val, unitText, mode, ph) {
+    const lbl = label.toLowerCase();
+    return '<div class="stepper"><div class="st-label" id="lb-' + dk + f + '">' + esc(label) + '</div><div class="st-row">'
+      + '<button class="st-btn" data-a="step" data-dk="' + dk + '" data-f="' + f + '" data-d="-1" aria-label="Less ' + esc(lbl) + '">−</button>'
+      + '<input class="st-val" data-dk="' + dk + '" data-f="' + f + '" type="text" inputmode="' + mode + '" autocomplete="off" value="' + esc(shown(val)) + '" placeholder="' + esc(ph) + '" aria-labelledby="lb-' + dk + f + '">'
+      + '<button class="st-btn" data-a="step" data-dk="' + dk + '" data-f="' + f + '" data-d="1" aria-label="More ' + esc(lbl) + '">+</button>'
+      + '</div><div class="st-unit" data-unit="' + dk + f + '">' + esc(unitText) + '</div></div>';
+  }
+  function steppersHTML(dk, d, t) {
+    const aLabel = d.u === 's' ? 'Seconds' : d.u === 'm' ? 'Metres' : 'Reps';
+    const aUnit = t ? 'target ' + (t.lo === t.hi ? C.trimNum(t.lo) : C.trimNum(t.lo) + '–' + C.trimNum(t.hi)) + (t.side ? ' / ' + t.side : '') : '';
+    return '<div class="steppers" data-box="' + dk + '">'
+      + stepper(dk, 'amt', aLabel, d.amt, aUnit, 'numeric', t ? C.trimNum(t.lo) : '0')
+      + stepper(dk, 'w', d.bw ? 'Added weight' : 'Weight', d.w, wUnit(d), 'decimal', d.bw ? '0' : '—')
+      + '</div>';
+  }
+  const wUnit = d => (d.bw ? (+d.w > 0 ? unit() + ' + bodyweight' : +d.w < 0 ? unit() + ' assist' : 'bodyweight only') : (d.w === '' ? unit() + ' · optional' : unit()));
+  function togglesHTML(dk, d, e, withEntry) {
+    const tg = (f, v, label, on, cls) => '<button class="tg ' + (cls || '') + '" data-a="tg" data-dk="' + dk + '" data-f="' + f + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + label + '</button>';
+    let h = '<div class="toggles" data-tg="' + dk + '">' + tg('mark', '!', 'To failure', d.mark === '!', 'red') + tg('mark', '~', 'Easy', d.mark === '~') + tg('warm', '1', 'Warm-up', d.warm, 'orange') + tg('side', '1', 'Per side', d.side) + tg('bw', '1', 'Bodyweight', d.bw);
+    return h + '</div>';
+  }
+  function loggerHTML(s, e, sg) {
+    const d = draft(e.id), P = PL(), t = e.target;
+    const nextNo = C.working(e.sets).length + 1;
+    let h = '<div class="logger">';
+    if (DB.settings.typed) {
+      h += '<input class="lin" id="ci-' + e.id + '" data-e="' + e.id + '" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="' + esc(typedPh(e, sg.a)) + '" aria-label="Type sets for ' + esc(e.name) + '">'
+        + '<div class="echo" id="ce-' + e.id + '" aria-live="polite"></div>'
+        + '<div class="keys"><button data-k="@">@</button><button data-k=", ">,</button><button data-k="/s">/s</button><button data-k="!">!</button><button data-k="~">~</button><button data-k=" p">p</button><button data-k=" // ">//</button><button data-k="w">w</button></div>'
+        + '<button class="btn filled big wide logbtn" data-a="logTyped">Log</button>';
+    } else {
+      h += steppersHTML(e.id, d, t) + togglesHTML(e.id, d, e, true)
+        + '<button class="btn filled big wide logbtn" data-a="logSet">' + (t && nextNo > t.sets ? 'Log extra set' : 'Log set ' + nextNo) + '</button>';
+      if (!e.sets.length && sg.h) h += '<button class="btn gray wide samebtn" data-a="sameAll">Same as last time <span class="s2">' + esc(C.fmtPretty(C.working(sg.h.e.sets).map(x => Object.assign({}, x, { mark: null })), unit())) + '</span></button>';
+    }
+    h += '<div class="util">';
+    if (!DB.settings.typed) h += '<button class="tg ' + (e.pain > P.painOk ? 'red' : 'orange') + '" data-a="painOpen" aria-pressed="' + (e.pain != null) + '" aria-expanded="' + (UI.painOpen === e.id) + '">' + (e.pain != null ? 'Pain ' + e.pain + '/10' : 'Pain…') + '</button>'
+      + '<button class="tg" data-a="noteOpen" aria-pressed="' + !!e.note + '" aria-expanded="' + (UI.noteOpen === e.id) + '">' + (e.note ? 'Note ✓' : 'Note…') + '</button>';
+    h += '<button class="typedlink" data-a="typedMode">' + (DB.settings.typed ? 'Use buttons instead' : 'Type it instead') + '</button></div>';
+    if (!DB.settings.typed && UI.painOpen === e.id) {
+      let grid = '';
+      for (let i = 0; i <= 10; i++) grid += '<button class="' + (i === 0 ? 'zero' : i > P.painOk ? 'hi' : 'lo') + (e.pain === i ? ' on' : '') + '" data-a="painSet" data-v="' + i + '" aria-label="Pain ' + i + ' of 10">' + i + '</button>';
+      grid += '<button data-a="painSet" data-v="" aria-label="Clear pain" style="font-size:.76rem;font-family:inherit">Clear</button>';
+      h += '<div class="painpick"><div class="caps">Pain during this exercise, 0–10<button class="btn plain" data-a="painOpen">Done</button></div><div class="pgrid">' + grid + '</div></div>';
+    }
+    if (!DB.settings.typed && UI.noteOpen === e.id) h += '<div class="noteedit"><input id="note-' + e.id + '" type="text" value="' + esc(e.note) + '" placeholder="Note for this exercise" enterkeyhint="done" aria-label="Note"><button class="btn filled small" data-a="noteSave">Save</button></div>';
+    return h + '</div>';
+  }
+  function typedPh(e, a) {
+    const t = e.target, amt = t ? (t.u === 's' ? t.lo + 's' : t.u === 'm' ? t.lo + 'm' : t.hi) : 10;
+    return 'e.g. ' + amt + ((a.w != null || a.bw) ? '@' + C.fmtInt(a) : t && t.u !== 'r' ? '' : '@40') + ', ' + amt;
+  }
+  function draftToSet(d) {
+    const n = parseFloat(d.amt);
+    if (!(n > 0)) return null;
+    let w = d.w === '' || d.w == null ? null : +d.w;
+    if (!d.bw && !w) w = null;
+    return { n, u: d.u, w: d.bw ? (w || 0) : w, bw: !!d.bw, wu: null, side: !!d.side, mark: d.mark || null, warm: !!d.warm };
+  }
+  function logSet(el) {
+    const s = sess(viewSid()), e = s.entries.find(x => x.id === el.closest('[data-e]').dataset.e);
+    const st = draftToSet(draft(e.id));
+    if (!st) {
+      const inp = $('.st-val[data-dk="' + e.id + '"][data-f="amt"]');
+      toast('Enter the ' + (e.target && e.target.u === 's' ? 'seconds' : e.target && e.target.u === 'm' ? 'distance' : 'reps') + ' first');
+      if (inp) inp.focus();
+      return;
+    }
+    e.sets.push(st);
+    afterLog(s, e);
+  }
+  function afterLog(s, e) {
+    save();
+    delete UI.drafts[e.id];
+    const g = groupOf(s, e);
+    delete UI.member[g[0].id];
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    let scrollTo = null;
+    if (!s.done) {
+      unlockAudio();
+      const P = PL(), i = g.indexOf(e), nx = g.length > 1 ? activeMember(g) : null;
+      if (nx && g.indexOf(nx) > i && !entryDone(nx)) {
+        UI.rest = { mode: 'next', at: Date.now(), label: nx.slot + ' · ' + nx.name };
+        scrollTo = 'm-' + nx.id;
+      } else {
+        UI.rest = { mode: 'rest', at: Date.now(), len: P.rest, beeped: false };
+        if (g.every(entryDone)) {
+          const gs = groupsOf(s), gi = gs.indexOf(gs.find(x => x[0].id === g[0].id));
+          const ng = gs.slice(gi + 1).concat(gs.slice(0, gi)).find(x => !x.every(entryDone));
+          UI.cur = ng ? ng[0].id : '';
+          if (ng) scrollTo = 'g-' + ng[0].id; else toast('All planned sets done — tap Finish when you’re ready', null, 3000);
+        }
+      }
+    }
+    refresh();
+    if (scrollTo) setTimeout(() => { const el = document.getElementById(scrollTo); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+    if (DB.settings.typed && scrollTo && scrollTo.startsWith('m-')) { const inp = $('#ci-' + scrollTo.slice(2)); if (inp) inp.focus({ preventScroll: true }); }
+  }
+
+  /* ---------- logging: typed shorthand (hidden option) ---------- */
+  function ctxFor(e) {
+    const last = e.sets[e.sets.length - 1];
+    const inherit = last ? { w: last.w, bw: last.bw, wu: last.wu, side: last.side } : UI.suggest[e.id] || null;
+    return { u: e.target ? e.target.u : 'r', side: !!(e.target && e.target.side), inherit };
+  }
+  function echo(e) {
+    const inp = $('#ci-' + e.id), out = $('#ce-' + e.id);
+    if (!inp || !out) return;
+    const v = inp.value.trim();
+    if (!v) { out.textContent = ''; out.className = 'echo'; return; }
+    const r = C.parseLine(v, ctxFor(e));
+    if (r.error) { out.textContent = r.error; out.className = 'echo err'; return; }
+    const bits = [];
+    if (r.sets.length) bits.push('Will log ' + plural(r.sets.length, 'set') + ': ' + C.fmtPretty(r.sets, unit()));
+    if (r.pain != null) bits.push('pain ' + r.pain + '/10');
+    if (r.note) bits.push('note “' + r.note + '”');
+    out.textContent = bits.join(' · ');
+    out.className = 'echo';
+  }
+  function logTyped(el) {
+    const s = sess(viewSid()), e = s.entries.find(x => x.id === el.closest('[data-e]').dataset.e), inp = $('#ci-' + e.id);
+    const r = C.parseLine(inp.value, ctxFor(e));
+    if (r.empty) { inp.focus(); return; }
+    if (r.error) { echo(e); inp.focus(); return; }
+    e.sets.push(...r.sets);
+    if (r.pain != null) e.pain = Math.max(e.pain || 0, r.pain);
+    if (r.note) e.note = e.note ? e.note + ' · ' + r.note : r.note;
+    if (r.sets.length) afterLog(s, e); else { save(); refresh(); }
+  }
+  function insertKey(btn) {
+    const sec = btn.closest('[data-e]'), inp = sec && $('.lin', sec);
+    if (!inp) return;
+    const v = inp.value, ins = btn.dataset.k;
+    let a = inp.selectionStart, b = inp.selectionEnd;
+    if (a == null || (document.activeElement !== inp && a === 0 && v.length)) a = b = v.length;
+    if (ins === 'w') { inp.value = /^w/i.test(v) ? v : 'w' + v; a = b = inp.value.length; }
+    else { inp.value = v.slice(0, a) + ins + v.slice(b); a = b = a + ins.length; }
+    inp.focus(); inp.setSelectionRange(a, b);
+    const s = sess(viewSid()); echo(s.entries.find(x => x.id === sec.dataset.e));
+  }
+
+  /* ---------- rest timer: in memory only, never saved ---------- */
+  function tick() {
+    const el = $('#restbar');
+    if (!el) return;
+    const r = UI.rest;
+    if (!r) { el.className = 'restbar'; el.dataset.mode = ''; return; }
+    const sec = Math.floor((Date.now() - r.at) / 1000);
+    const mode = r.mode === 'next' ? 'next' : sec >= r.len ? 'go' : 'rest';
+    if (el.dataset.mode !== mode) {
+      el.dataset.mode = mode;
+      el.className = 'restbar on ' + mode;
+      const ring = '<svg class="ring" viewBox="0 0 50 50" aria-hidden="true"><circle class="trk" cx="25" cy="25" r="21"/><circle class="val" cx="25" cy="25" r="21" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg>';
+      if (mode === 'next') el.innerHTML = '<div class="rl"><span>Superset — no rest</span><b>Now: ' + esc(r.label) + '</b></div><span class="rt" style="font-size:1.2rem;min-width:0"></span>';
+      else if (mode === 'rest') el.innerHTML = ring + '<span class="rt"></span><div class="rl"><b>Rest</b><span>of ' + Math.floor(r.len / 60) + ':' + C.pad(r.len % 60) + '</span></div><button class="btn small" data-a="skipRest">Skip</button>';
+      else el.innerHTML = ring + '<span class="rt"></span><div class="rl"><b>Rest’s up</b><span>next set when ready</span></div><button class="btn small" data-a="skipRest">Hide</button>';
+    }
+    const rt = $('.rt', el), mm = Math.floor(sec / 60) + ':' + C.pad(sec % 60);
+    if (mode === 'rest') { const left = r.len - sec; rt.textContent = Math.floor(left / 60) + ':' + C.pad(left % 60); }
+    else rt.textContent = mode === 'go' ? '+' + Math.floor((sec - r.len) / 60) + ':' + C.pad((sec - r.len) % 60) : mm;
+    const v = $('.ring .val', el);
+    if (v) v.setAttribute('stroke-dashoffset', mode === 'go' ? 0 : (131.95 * (1 - Math.min(1, sec / r.len))).toFixed(1));
+    if (mode === 'go' && !r.beeped) { r.beeped = true; if (DB.settings.beep) beep(); }
+  }
+  setInterval(tick, 1000);
+  let actx = null;
+  function unlockAudio() { if (!DB.settings.beep) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { actx = null; } }
+  function beep() {
+    try {
+      if (!actx) return;
+      [0, 0.22].forEach(off => {
+        const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + off;
+        o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 0.2);
+      });
+    } catch (e) { /* ignore */ }
+  }
+  let wl = null;
+  async function wake(on) {
+    try {
+      if (on && DB.settings.wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+      } else if (!on && wl) { await wl.release(); wl = null; }
+    } catch (e) { wl = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DB.activeSession) wake(true); });
+
+  /* ---------- set edit sheet ---------- */
+  function editSetSheet(eid, i) {
+    const s = sess(viewSid()), e = s.entries.find(x => x.id === eid), st = e.sets[i];
+    UI.edit = { eid, i, d: { amt: st.n, w: st.bw ? (st.w || '') : (st.w == null ? '' : st.w), bw: !!st.bw, u: st.u, side: !!st.side, mark: st.mark || null, warm: !!st.warm } };
+    const no = st.warm ? 'Warm-up set' : 'Set ' + (e.sets.slice(0, i + 1).filter(x => !x.warm).length);
+    openSheet('<div class="shead"><button class="btn plain" data-a="closeSheet">Cancel</button><h2>' + esc(no) + '</h2><button class="btn plain" data-a="saveSet"><b>Save</b></button></div>'
+      + '<p class="sub" style="text-align:center;margin:-.2rem 0 .8rem">' + esc(e.name) + '</p>'
+      + steppersHTML('edit', UI.edit.d, e.target) + togglesHTML('edit', UI.edit.d, e, false)
+      + '<button class="btn gray red wide" style="margin-top:1.2rem" data-a="delSet">Delete set</button>');
+  }
+
+  function finishSheet() {
+    const s = sess(DB.activeSession), P = PL();
+    const sets = s.entries.reduce((n, e) => n + C.working(e.sets).length, 0);
+    const skipped = s.entries.filter(e => !e.sets.length), hurt = s.entries.filter(e => e.pain > P.painOk);
+    openSheet('<div class="shead"><button class="btn plain" data-a="closeSheet">Keep going</button><h2>Finish</h2><span style="min-width:4.5rem"></span></div>'
+      + '<div class="stitle">' + esc(s.dayName) + '</div><p class="sub" style="margin:0 .25rem 1rem">' + plural(sets, 'working set') + ' across ' + plural(s.entries.filter(e => e.sets.length).length, 'exercise') + '</p>'
+      + (skipped.length ? '<div class="gtitle" style="padding-top:.2rem">Not logged</div><div class="group">' + skipped.map(e => '<div class="row"><span class="t">' + esc(e.name) + '</span></div>').join('') + '</div>' : '')
+      + (hurt.length ? notice('red', '!', 'Pain above ' + P.painOk + '/10', '<p>' + hurt.map(e => esc(e.name) + ' (' + e.pain + ')').join(', ') + '. You’ll get a check-in tomorrow.</p>') : '')
+      + '<div class="gtitle">Note</div><textarea class="note-in" id="finNote" placeholder="How did it go? (optional)">' + esc(s.note) + '</textarea>'
+      + '<div class="btnstack" style="margin-top:1.2rem"><button class="btn filled big wide" data-a="finishGo">Save workout</button><button class="btn plain red" data-a="discard">Discard workout</button></div>');
+  }
+  function finishGo() {
+    const s = sess(DB.activeSession);
+    s.note = ($('#finNote') || {}).value || '';
+    s.entries = s.entries.filter(e => e.sets.length || e.pain != null || e.note);
+    if (!s.entries.length && !(s.warmup && s.warmup.done.some(Boolean))) DB.sessions = DB.sessions.filter(x => x !== s);
+    else s.done = true;
+    DB.activeSession = null; UI.rest = null;
+    save(); wake(false); closeSheet(); render(); window.scrollTo(0, 0);
+    toast('Workout saved');
+  }
+
+  /* ====================== HISTORY ====================== */
+  function renderHistory(host) {
+    let h = '<header class="nav"><h1>History</h1></header><div class="seg" role="tablist"><button role="tab" class="' + (UI.histMode === 'sessions' ? 'on' : '') + '" data-a="histMode" data-m="sessions">Workouts</button><button role="tab" class="' + (UI.histMode === 'ex' ? 'on' : '') + '" data-a="histMode" data-m="ex">Exercises</button></div>';
+    if (UI.histMode === 'sessions') {
+      const list = DB.sessions.slice().reverse().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      if (!list.length) h += '<p class="sub" style="text-align:center;padding:3rem 1rem">No workouts yet.</p>';
+      let month = '';
+      list.forEach((s, i) => {
+        const m = C.parseISO(s.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        if (m !== month) { h += (month ? '</div>' : '') + '<div class="gtitle">' + esc(m) + '</div><div class="group">'; month = m; }
+        const sets = s.entries.reduce((n, e) => n + C.working(e.sets).length, 0), mx = Math.max(0, ...s.entries.map(e => e.pain || 0));
+        h += '<button class="row" data-a="openSession" data-s="' + s.id + '"><div class="main"><span class="t">' + esc(s.dayName) + (s.done ? '' : ' <span class="pill green">in progress</span>') + '</span><span class="d">' + esc(fmtDate(s.date)) + ' · ' + plural(sets, 'set') + '</span></div>'
+          + (mx ? '<span class="pill ' + (mx > PL().painOk ? 'red' : 'orange') + '">pain ' + mx + '</span>' : '') + '<span class="chev"></span></button>';
+        if (i === list.length - 1) h += '</div>';
+      });
+    } else {
+      h += '<input class="search" id="exSearch" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="off" value="' + esc(UI.histQuery) + '" aria-label="Search exercises"><div class="group" style="margin-top:.8rem" id="exList"></div>';
+    }
+    host.innerHTML = h;
+    if (UI.histMode === 'ex') fillExList();
+  }
+  function fillExList() {
+    const q = C.norm(UI.histQuery), el = $('#exList');
+    if (!el) return;
+    const names = knownNames().filter(k => !q || C.norm(k.name).includes(q));
+    el.innerHTML = names.map(k => {
+      const lw = lastWorking(k.name);
+      return '<button class="row" data-a="exSheet" data-n="' + esc(k.name) + '"><div class="main"><span class="t">' + esc(k.name) + '</span><span class="d">' + (lw ? esc(rel(lw.s.date)) + ' · ' + esc(C.fmtPretty(C.working(lw.e.sets), unit())) : 'Not done yet') + '</span></div><span class="chev"></span></button>';
+    }).join('') || '<div class="row"><span class="sub">Nothing matches.</span></div>';
+  }
+  function sessionSheet(sid) {
+    const s = sess(sid), P = PL();
+    if (!s.done) { closeSheet(); UI.tab = 'today'; render(); return; }
+    let h = '<div class="shead"><button class="btn plain" data-a="closeSheet">Close</button><h2></h2><button class="btn plain" data-a="editSession" data-s="' + s.id + '">Edit</button></div>'
+      + '<div class="stitle">' + esc(s.dayName) + '</div><p class="sub" style="margin:0 .25rem">' + esc(fmtDate(s.date, true)) + ' · Week ' + s.week + ' · ' + esc(s.planTitle) + '</p>';
+    if (s.warmup) h += '<p class="sub" style="margin:.3rem .25rem 0;font-size:.82rem">' + esc(s.warmup.name) + ': ' + s.warmup.items.filter((_, i) => s.warmup.done[i]).length + ' of ' + s.warmup.items.length + '</p>';
+    h += '<div class="group" style="margin-top:1rem">' + s.entries.map(e => '<button class="row" data-a="exSheet" data-n="' + esc(e.name) + '"><div class="main"><span class="t">' + esc(e.name) + (e.pain != null ? ' <span class="pill ' + (e.pain > P.painOk ? 'red' : e.pain ? 'orange' : '') + '">pain ' + e.pain + '</span>' : '') + '</span><span class="d">' + esc(C.fmtPretty(e.sets, unit())) + (e.note ? ' · “' + esc(e.note) + '”' : '') + '</span></div><span class="chev"></span></button>').join('') + '</div>';
+    if (s.painNext) h += '<p class="gfoot">Next-day pain check: ' + (s.painNext.v === 'gone' ? 'gone' : 'still there') + '</p>';
+    if (s.note) h += '<div class="gtitle">Note</div><div class="group"><div class="body">' + esc(s.note) + '</div></div>';
+    openSheet(h);
+  }
+  function exSheet(name, eid) {
+    const pl = plan(), P = PL(), hs = history(name), inPlan = pl && planNames(P).has(C.norm(name));
+    const parked = pl && pl.parked.map(C.norm).includes(C.norm(name));
+    const lw = hs.find(x => C.working(x.e.sets).length), best = hs.reduce((b, x) => Math.max(b, C.bestE1rm(x.e.sets)), 0);
+    let h = '<div class="shead"><span style="min-width:4.5rem"></span><h2></h2><button class="btn plain" data-a="closeSheet"><b>Done</b></button></div><div class="stitle">' + esc(name) + '</div>';
+    const av = pl ? C.avoidCheck(P, name) : null;
+    if (av) h += '<p style="margin:.2rem .25rem;font-size:.88rem;color:var(--' + (av.kind === 'avoid' ? 'red' : 'orange') + ')">' + (av.kind === 'avoid' ? 'On your plan’s avoid list.' : 'Your plan lists this as the first one to bring back.') + '</p>';
+    h += '<div class="tiles"><div class="tile"><div class="k">Last</div><div class="x">' + (lw ? esc(rel(lw.s.date)) : '—') + '</div></div><div class="tile"><div class="k">Best e1RM</div><div class="x">' + (best ? Math.round(best) + ' <small>' + unit() + '</small>' : '—') + '</div></div><div class="tile"><div class="k">Logged</div><div class="x">' + hs.length + ' <small>×</small></div></div></div>';
+    const withSets = hs.slice(0, 14).reverse();
+    if (withSets.some(x => x.e.pain != null)) {
+      h += '<div class="gtitle">Pain · last ' + plural(withSets.length, 'workout') + '</div><div class="group"><div class="chart" role="img" aria-label="Pain scores: ' + withSets.map(x => x.e.pain || 0).join(', ') + '">' + withSets.map(x => { const p = x.e.pain || 0; return '<i class="' + (p === 0 ? 'zero' : p > P.painOk ? 'hi' : '') + '" style="height:' + Math.max(5, p * 10) + '%"></i>'; }).join('') + '</div></div>';
+      if (longPain(name)) h += '<p class="gfoot" style="color:var(--red)">Pain logged for over a month.' + (P.painMonth ? ' ' + esc(P.painMonth) : '') + '</p>';
+    }
+    h += '<div class="gtitle">Settings</div><div class="group"><label class="row"><div class="main"><span class="t">Weight step</span><span class="d">How much “go up” adds</span></div><input type="number" inputmode="decimal" step="0.5" min="0" value="' + incFor(name) + '" data-ch="exInc" data-n="' + esc(name) + '"><span class="unit">' + unit() + '</span></label>';
+    if (inPlan) h += '<label class="row"><div class="main"><span class="t">Park in this plan</span><span class="d">Leave it out of new workouts</span></div><input type="checkbox" class="switch" role="switch" ' + (parked ? 'checked' : '') + ' data-ch="park" data-n="' + esc(name) + '"></label>';
+    if (eid) h += '<button class="row danger" data-a="removeEntry" data-e="' + esc(eid) + '"><div class="main"><span class="t">Remove from this workout</span></div></button>';
+    h += '</div><div class="gtitle">History</div>';
+    h += hs.length ? '<div class="group">' + hs.map(x => { const b = C.bestE1rm(x.e.sets); return '<div class="row"><div class="main"><span class="t">' + esc(C.fmtPretty(x.e.sets, unit()) || '—') + (x.e.pain != null ? ' <span class="pill ' + (x.e.pain > P.painOk ? 'red' : x.e.pain ? 'orange' : '') + '">pain ' + x.e.pain + '</span>' : '') + '</span><span class="d">' + esc(fmtDate(x.s.date)) + ' · ' + esc(x.s.dayName) + (x.e.note ? ' · “' + esc(x.e.note) + '”' : '') + '</span></div>' + (b ? '<span class="v">' + Math.round(b) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '<div class="group"><div class="row"><span class="sub">Not logged yet.</span></div></div>';
+    openSheet(h);
+  }
+  function addExSheet() {
+    openSheet('<div class="shead"><button class="btn plain" data-a="closeSheet">Cancel</button><h2>Add exercise</h2><button class="btn plain" data-a="axAdd" id="axBtn"><b>Add</b></button></div>'
+      + '<div class="group"><div class="row"><input id="axName" class="search" style="margin:0;background:none;padding:0" placeholder="Exercise name" autocomplete="off" autocorrect="off" autocapitalize="words" aria-label="Exercise name"></div><div class="row"><input id="axTarget" class="search" style="margin:0;background:none;padding:0" placeholder="Target (optional), e.g. 3x10-12" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Target"></div></div>'
+      + '<div id="axWarn"></div><div class="gtitle">Suggestions</div><div class="group" id="axList"></div>', {
+      mount: p => { fillAx(); setTimeout(() => $('#axName', p).focus(), 60); }
+    });
+  }
+  function fillAx() {
+    const raw = ($('#axName') || {}).value || '', q = C.norm(raw);
+    const names = knownNames().filter(k => !q || C.norm(k.name).includes(q)).slice(0, 12);
+    $('#axList').innerHTML = names.map(k => '<button class="row" data-a="axPick" data-n="' + esc(k.name) + '"><div class="main"><span class="t">' + esc(k.name) + '</span>' + (k.date ? '<span class="d">' + esc(rel(k.date)) + '</span>' : '') + '</div></button>').join('') || '<div class="row"><span class="sub">New exercise</span></div>';
+    const av = q && plan() ? C.avoidCheck(PL(), raw) : null;
+    $('#axWarn').innerHTML = !av ? '' : av.kind === 'avoid'
+      ? notice('red', '!', 'On your avoid list', '<p>Your plan says to leave “' + esc(av.term) + '” out for now.</p>')
+      : notice('orange', '↺', 'First one to bring back', '<p>Your plan lists this as the first lift to bring back.</p>');
+    $('#axBtn').innerHTML = av && av.kind === 'avoid' ? '<b>Add anyway</b>' : '<b>Add</b>';
+  }
+  function axAdd() {
+    const name = $('#axName').value.trim();
+    if (!name) { $('#axName').focus(); return; }
+    const tt = $('#axTarget').value.trim(), target = tt ? C.parseTarget(tt) : null;
+    if (tt && !target) { $('#axWarn').innerHTML = notice('red', '!', 'Can’t read that target', '<p>Try 3x10-12, 2x10/side or 3x30s.</p>'); return; }
+    const s = sess(viewSid());
+    const known = knownNames().find(k => C.norm(k.name) === C.norm(name));
+    const nm = known ? known.name : name;
+    const e = { id: uid(), slot: '+', num: 100 + s.entries.filter(x => x.num >= 100).length, letter: '', names: [nm], name: nm, target, cue: '', sets: [], pain: null, note: '' };
+    s.entries.push(e);
+    UI.cur = e.id;
+    save(); closeSheet(); render();
+    setTimeout(() => { const el = $('#g-' + e.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  }
+
+  /* ====================== PLAN ====================== */
+  function renderPlan(host) {
+    const pl = plan(), P = PL();
+    let h = '<header class="nav"><div class="eyebrow">Plan</div><h1>' + esc(P.title) + '</h1>' + (P.subtitle ? '<div class="sub">' + esc(P.subtitle) + '</div>' : '') + '</header>';
+    if (P.urgent) h += '<div class="urgent"><div>' + esc(P.urgent) + '</div></div>';
+    h += '<div class="gtitle">Your plans</div><div class="group">' + DB.plans.map(p => {
+      const pp = parsed(p), on = p.id === pl.id;
+      return '<div class="row"><button class="main" style="display:flex;gap:.75rem;align-items:center;text-align:left;min-height:44px" data-a="usePlan" data-p="' + p.id + '" aria-pressed="' + on + '"><span class="check">' + (on ? '✓' : '') + '</span><span><span class="t">' + esc(pp.title) + '</span><span class="d">' + plural(pp.days.length, 'day') + (p.start ? ' · started ' + esc(fmtDate(p.start)) : '') + (pp.errors.length ? ' · has errors' : '') + '</span></span></button><button class="btn plain" data-a="editPlan" data-p="' + p.id + '">Edit</button></div>';
+    }).join('')
+      + '<button class="row tint" data-a="newPlan"><div class="main"><span class="t">New plan…</span></div></button>'
+      + '<button class="row tint" data-a="importPlan"><div class="main"><span class="t">Import plan file…</span></div></button>'
+      + '<button class="row tint" data-a="exportPlan"><div class="main"><span class="t">Export this plan</span></div></button></div>';
+    h += '<div class="gtitle">Right now</div><div class="group"><label class="row"><div class="main"><span class="t">Week 1 started</span><span class="d">This is week ' + curWeek() + '</span></div><input type="date" value="' + esc(pl.start || '') + '" data-ch="start"></label>';
+    P.unlocks.forEach(u => { h += '<label class="row"><div class="main"><span class="t">' + esc(u.label) + '</span><span class="d">' + (u.week ? 'From week ' + u.week + '. ' : '') + esc(u.cond) + '</span></div><input type="checkbox" class="switch" role="switch" ' + (pl.flags[u.id] ? 'checked' : '') + ' data-ch="flag" data-id="' + esc(u.id) + '"></label>'; });
+    P.tests.forEach(t => { const r = pl.tests[t.id], o = r && t.options.find(x => x.v === r.v); h += '<button class="row" data-a="test" data-id="' + esc(t.id) + '"><div class="main"><span class="t">' + esc(t.label) + '</span><span class="d">' + (o ? esc(o.text) : 'Not taken yet') + '</span></div><span class="v">' + (r ? 'Retest' : 'Take') + '</span><span class="chev"></span></button>'; });
+    pl.parked.forEach(n => { h += '<div class="row"><div class="main"><span class="t">' + esc(n) + '</span><span class="d">Parked</span></div><button class="btn plain" data-a="unpark" data-n="' + esc(n) + '">Unpark</button></div>'; });
+    h += '</div>';
+    P.days.forEach(d => {
+      h += '<div class="gtitle">' + esc(d.name) + '</div><div class="group">' + d.items.map(it => {
+        const on = C.condOK(it.cond, pl);
+        let tgt = it.target; Object.keys(it.over).forEach(k => { if (pl.flags[k]) tgt = it.over[k]; });
+        const pk = it.names.every(n => pl.parked.map(C.norm).includes(C.norm(n)));
+        const badge = pk ? ' <span class="pill">parked</span>' : it.cond ? ' <span class="pill ' + (on ? 'green' : '') + '">' + (on ? 'on' : 'off') + '</span>' : '';
+        return '<div class="row ' + (on && !pk ? '' : 'off') + '"><div class="main prow"><span class="slot">' + esc(it.slot) + '</span><span><span class="t">' + esc(it.names.join(' / ')) + badge + '</span>' + (it.cue ? '<span class="cue">' + esc(it.cue) + '</span>' : '') + '</span></div><span class="v">' + esc(C.fmtTarget(tgt)) + '</span></div>';
+      }).join('') + '</div>';
+    });
+    P.warmups.concat(P.dailies).forEach(sec => {
+      h += '<div class="gtitle">' + esc(sec.name) + '<span class="right">' + (sec.kind === 'warmup' ? 'every workout' : 'daily') + '</span></div><div class="group">' + sec.items.map(it => '<div class="row ' + (C.condOK(it.cond, pl) ? '' : 'off') + '"><div class="main"><span class="t">' + esc(it.name) + '</span>' + (it.note ? '<span class="d">' + esc(it.note) + '</span>' : '') + '</div><span class="v">' + esc(it.dose) + (it.times > 1 ? ' · ' + it.times + '×' : '') + '</span></div>').join('') + '</div>';
+    });
+    P.infos.forEach(sec => { h += '<div class="gtitle">' + esc(sec.name) + '</div><div class="group"><div class="body">' + C.mdLite(sec.lines) + '</div></div>'; });
+    h += '<div class="gtitle">Help</div><div class="group"><details class="disc"><summary class="row"><div class="main"><span class="t">How plan files work</span></div><span class="chev"></span></summary><div class="body"><pre class="help">' + esc(PLAN_HELP) + '</pre></div></details></div>';
+    host.innerHTML = h;
+  }
+  function planEditor(planId, text, isNew, paste) {
+    const p = planId ? DB.plans.find(x => x.id === planId) : null;
+    openSheet('<div class="shead"><button class="btn plain" data-a="closeSheet">Cancel</button><h2>' + (isNew ? 'New plan' : 'Edit plan') + '</h2><button class="btn plain" data-a="savePlan" id="savePlanBtn"><b>Save</b></button></div>'
+      + (paste ? '<button class="btn gray wide" style="margin-bottom:.6rem" data-a="pasteClip">Paste from clipboard</button>' : '')
+      + '<textarea class="plan-text" id="planText" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Plan text" placeholder="' + (paste ? 'Paste your plan here' : '') + '"></textarea>'
+      + '<div class="check-out" id="planCheck" aria-live="polite"></div>'
+      + (p ? '<div class="btnrow" style="justify-content:space-between"><button class="btn plain" data-a="dupPlan" data-p="' + p.id + '">Duplicate</button><button class="btn plain red" data-a="delPlan" data-p="' + p.id + '">Delete plan</button></div>' : ''), {
+      full: true,
+      mount: panel => {
+        const ta = $('#planText', panel);
+        ta.value = text != null ? text : p.text;
+        ta.dataset.p = planId || '';
+        ta.dataset.isnew = isNew ? '1' : '';
+        checkPlanText();
+        let tm; ta.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(checkPlanText, 250); });
+      }
+    });
+  }
+  function checkPlanText() {
+    const ta = $('#planText'), out = $('#planCheck'), btn = $('#savePlanBtn');
+    if (!ta.value.trim()) { out.innerHTML = '<div class="w">Nothing here yet.</div>'; btn.disabled = true; btn.style.opacity = .35; return null; }
+    const P = C.parsePlan(ta.value);
+    let h = '';
+    P.errors.forEach(e => { h += '<div class="e">Line ' + e.line + ': ' + esc(e.msg) + '</div>'; });
+    P.warnings.forEach(w => { h += '<div class="w">Line ' + w.line + ': ' + esc(w.msg) + '</div>'; });
+    if (!P.errors.length) h += '<div class="ok">✓ ' + esc(P.title) + ' — ' + P.days.map(d => esc(d.name) + ' (' + d.items.length + ')').join(', ') + (P.warmups.length ? ' · warm-up' : '') + (P.dailies.length ? ' · daily list' : '') + '</div>';
+    out.innerHTML = h;
+    btn.disabled = !!P.errors.length; btn.style.opacity = P.errors.length ? .35 : 1;
+    return P;
+  }
+  function savePlan() {
+    const ta = $('#planText'), P = checkPlanText();
+    if (!P || P.errors.length) return;
+    if (ta.dataset.isnew) {
+      const p = newPlanRecord(ta.value);
+      DB.plans.push(p); DB.activePlan = p.id;
+      toast(DB.plans.length === 1 ? 'Plan loaded — you’re ready' : 'Plan saved and switched to it');
+      if (DB.plans.length === 1) UI.tab = 'today';
+    } else {
+      DB.plans.find(x => x.id === ta.dataset.p).text = ta.value;
+      toast('Plan saved');
+    }
+    save(); closeSheet(); render(); window.scrollTo(0, 0);
+  }
+  function testSheet(id) {
+    const t = PL().tests.find(x => x.id === id);
+    if (!t) return;
+    openSheet('<div class="shead"><button class="btn plain" data-a="closeSheet">Cancel</button><h2></h2><span style="min-width:4.5rem"></span></div><div class="stitle">' + esc(t.label) + '</div><p style="margin:.4rem .25rem 1rem">' + esc(t.text) + '</p><div class="group">'
+      + t.options.map(o => '<button class="row" data-a="testAns" data-id="' + esc(id) + '" data-v="' + esc(o.v) + '"><div class="main"><span class="t">' + esc(o.text) + '</span></div><span class="chev"></span></button>').join('') + '</div>');
+  }
+
+  /* ====================== SETTINGS ====================== */
+  function renderMore(host) {
+    const S = DB.settings, done = DB.sessions.filter(s => s.done).length;
+    let h = '<header class="nav"><h1>Settings</h1></header>';
+    h += '<div class="gtitle">Backup</div><div class="group">'
+      + '<button class="row tint" data-a="backup"><div class="main"><span class="t">Back up now</span></div></button>'
+      + '<button class="row tint" data-a="copyBackup"><div class="main"><span class="t">Copy backup as text</span></div></button>'
+      + '<button class="row tint" data-a="restore"><div class="main"><span class="t">Restore from backup…</span></div></button>'
+      + '<button class="row tint" data-a="csv"><div class="main"><span class="t">Export CSV for spreadsheets</span></div></button></div>'
+      + '<p class="gfoot">Your log lives only on this phone. ' + (S.lastBackup ? 'Last backup ' + esc(relLower(S.lastBackup)) + ', ' + plural(Math.max(0, done - (S.lastBackupCount || 0)), 'workout') + ' since.' : 'Not backed up yet.') + '</p>';
+    h += '<div class="gtitle">Units</div><div class="group">'
+      + '<div class="row"><div class="main"><span class="t">Weight</span></div><div class="seg" style="width:8.5rem"><button class="' + (S.unit === 'lb' ? 'on' : '') + '" data-a="unit" data-u="lb">lb</button><button class="' + (S.unit === 'kg' ? 'on' : '') + '" data-a="unit" data-u="kg">kg</button></div></div>'
+      + '<label class="row"><div class="main"><span class="t">Default weight step</span></div><input type="number" inputmode="decimal" step="0.5" min="0" value="' + S.inc + '" data-ch="inc"><span class="unit">' + S.unit + '</span></label></div>'
+      + '<p class="gfoot">Set a different step for one exercise from its page in History.</p>';
+    h += '<div class="gtitle">During a workout</div><div class="group">'
+      + '<label class="row"><div class="main"><span class="t">Keep screen awake</span></div><input type="checkbox" class="switch" role="switch" ' + (S.wake ? 'checked' : '') + ' data-ch="wake"></label>'
+      + '<label class="row"><div class="main"><span class="t">Beep when rest is up</span><span class="d">Only with the app open and the ringer on</span></div><input type="checkbox" class="switch" role="switch" ' + (S.beep ? 'checked' : '') + ' data-ch="beep"></label>'
+      + '<label class="row"><div class="main"><span class="t">Type sets as text</span><span class="d">Shorthand like 12@40, 12, 11 instead of buttons</span></div><input type="checkbox" class="switch" role="switch" ' + (S.typed ? 'checked' : '') + ' data-ch="typed"></label>'
+      + '<details class="disc"><summary class="row"><div class="main"><span class="t">Shorthand guide</span></div><span class="chev"></span></summary><div class="body"><pre class="help">' + esc(SHORTHAND_HELP) + '</pre></div></details></div>';
+    h += '<div class="gtitle">About</div><div class="group"><div class="row"><div class="main"><span class="t">Version</span></div><span class="v">' + VERSION + '</span></div>'
+      + '<div class="row"><div class="main"><span class="t">Stored on this phone</span></div><span class="v">' + plural(done, 'workout') + ' · ' + Math.max(1, Math.round(JSON.stringify(DB).length / 1024)) + ' KB</span></div>'
+      + '<div class="row"><div class="main"><span class="t">Storage</span></div><span class="v" id="persistState">…</span></div>'
+      + '<button class="row danger" data-a="wipe"><div class="main"><span class="t">Erase everything on this phone</span></div></button></div>';
+    host.innerHTML = h;
+    const ps = $('#persistState');
+    if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(v => { if (ps) ps.textContent = v ? 'Protected' : 'Standard'; }).catch(() => { if (ps) ps.textContent = 'Standard'; });
+    else ps.textContent = 'Standard';
+  }
+
+  /* ====================== files ====================== */
+  async function shareFile(name, text, mime) {
+    const file = new File([text], name, { type: mime });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return true; } }
+    catch (e) { if (e && e.name === 'AbortError') return false; }
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      return true;
+    } catch (e) { await copyText(text); toast('Couldn’t save a file, so it’s copied — paste it into Notes'); return true; }
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove(); return true; }
+  }
+  function pickFile(accept, cb) {
+    const fi = document.createElement('input');
+    fi.type = 'file'; fi.accept = accept;
+    fi.onchange = () => { const f = fi.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => cb(String(r.result), f.name); r.readAsText(f); };
+    fi.click();
+  }
+  const backupText = () => JSON.stringify({ app: 'gymlog', version: VERSION, exported: new Date().toISOString(), data: DB });
+  function markBackedUp() { DB.settings.lastBackup = today(); DB.settings.lastBackupCount = DB.sessions.filter(s => s.done).length; save(); }
+  async function doBackup() { const ok = await shareFile('gymlog-backup-' + today() + '.json', backupText(), 'application/json'); if (ok) { markBackedUp(); toast('Backup saved'); refresh(); } }
+  function doRestore() {
+    pickFile('.json,application/json,text/plain', text => {
+      let obj;
+      try { obj = JSON.parse(text); } catch (e) { toast('That file isn’t a Gym Log backup'); return; }
+      const d = obj && obj.data ? obj.data : obj;
+      if (!d || !Array.isArray(d.sessions) || !Array.isArray(d.plans)) { toast('That file isn’t a Gym Log backup'); return; }
+      if (!confirm('Replace everything on this phone with this backup?\n\n' + plural(d.sessions.length, 'workout') + ' · ' + plural(d.plans.length, 'plan') + (obj.exported ? '\nMade ' + new Date(obj.exported).toLocaleString() : ''))) return;
+      DB = d; migrate(); save(); planCache.clear(); UI.editSid = null; UI.tab = 'today'; render(); toast('Backup restored');
+    });
+  }
+  function csvText() {
+    const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const rows = [['date', 'plan', 'day', 'week', 'slot', 'exercise', 'set', 'amount', 'amount_unit', 'weight', 'weight_unit', 'bodyweight', 'per_side', 'warmup', 'mark', 'e1rm', 'pain', 'note']];
+    DB.sessions.forEach(s => s.entries.forEach(e => {
+      if (!e.sets.length) rows.push([s.date, s.planTitle, s.dayName, s.week, e.slot, e.name, '', '', '', '', '', '', '', '', '', '', e.pain, e.note]);
+      e.sets.forEach((st, i) => { const r = C.e1rm(st); rows.push([s.date, s.planTitle, s.dayName, s.week, e.slot, e.name, i + 1, st.n, { r: 'reps', s: 'sec', m: 'm' }[st.u], st.w, st.w != null ? (st.wu || unit()) : '', st.bw ? 'yes' : '', st.side ? 'yes' : '', st.warm ? 'yes' : '', st.mark === '!' ? 'failure' : st.mark === '~' ? 'easy' : '', r ? Math.round(r * 10) / 10 : '', i === 0 ? e.pain : '', i === 0 ? e.note : '']); });
+    }));
+    return rows.map(r => r.map(q).join(',')).join('\n');
+  }
+
+  /* ====================== actions ====================== */
+  const entryOf = el => { const s = sess(viewSid()), sec = el.closest('[data-e]'); return { s, e: s && sec && s.entries.find(x => x.id === sec.dataset.e) }; };
+  const A = {
+    tab: el => { UI.tab = el.dataset.t; if (UI.tab !== 'history') UI.editSid = null; closeSheet(); render(); window.scrollTo(0, 0); },
+    closeSheet,
+    dismissInstall: () => { DB.settings.installDismissed = true; save(); refresh(); },
+    start: el => { if (DB.activeSession) { UI.tab = 'today'; render(); return; } closeSheet(); startSession(el.dataset.d); },
+    painNext: el => { const s = sess(el.dataset.s); s.painNext = { v: el.dataset.v, date: today() }; save(); refresh(); if (el.dataset.v === 'still') toast('Noted on those exercises', null, 3000); },
+    unlock: el => { const pl = plan(), id = el.dataset.id; if (el.dataset.v === '1') { pl.flags[id] = true; toast('Turned on for new workouts'); } else pl.prompts[id] = today(); save(); refresh(); },
+    daily: el => {
+      const t = today(), sec = el.dataset.sec, n = el.dataset.n, x = +el.dataset.x;
+      DB.daily[t] = DB.daily[t] || {};
+      const st = DB.daily[t][sec] = DB.daily[t][sec] || {};
+      st[n] = ((st[n] || 0) + 1) % (x + 1);
+      save(); refresh();
+    },
+    test: el => testSheet(el.dataset.id),
+    testAns: el => { plan().tests[el.dataset.id] = { v: el.dataset.v, date: today() }; save(); closeSheet(); refresh(); },
+    openSession: el => sessionSheet(el.dataset.s),
+    editSession: el => { closeSheet(); UI.tab = 'history'; UI.editSid = el.dataset.s; UI.cur = ''; render(); window.scrollTo(0, 0); },
+    doneEdit: () => { UI.editSid = null; render(); },
+    delSession: el => { if (!confirm('Delete this workout? This can’t be undone.')) return; DB.sessions = DB.sessions.filter(s => s.id !== el.dataset.s); UI.editSid = null; save(); render(); toast('Workout deleted'); },
+    histMode: el => { UI.histMode = el.dataset.m; render(); },
+    exSheet: el => exSheet(el.dataset.n),
+
+    /* workout */
+    openGroup: el => { UI.cur = el.dataset.g; refresh(); setTimeout(() => { const g = $('#g-' + el.dataset.g); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); },
+    pickMember: el => { const { s, e } = entryOf(el); const g = groupOf(s, e); UI.member[g[0].id] = e.id; refresh(); },
+    alt: el => { const { e } = entryOf(el); if (e.name === el.dataset.n) return; e.name = el.dataset.n; delete UI.drafts[e.id]; save(); refresh(); },
+    step: el => {
+      const dk = el.dataset.dk, f = el.dataset.f, d = draft(dk), dir = +el.dataset.d;
+      if (!d) return;
+      const stepSize = f === 'amt' ? (d.u === 'r' ? 1 : 5) : incFor(nameForDk(dk));
+      let v = d[f] === '' || d[f] == null ? null : +d[f];
+      if (v == null) v = f === 'amt' ? (dir > 0 ? stepSize : 0) : (dir > 0 ? stepSize : (d.bw ? -stepSize : 0));
+      else v = Math.round((v + dir * stepSize) * 100) / 100;
+      const min = f === 'w' && d.bw ? -500 : 0;
+      v = Math.max(min, v);
+      d[f] = f === 'w' && !d.bw && v === 0 ? '' : v;
+      const inp = $('.st-val[data-dk="' + dk + '"][data-f="' + f + '"]');
+      if (inp) inp.value = shown(d[f]);
+      const un = $('[data-unit="' + dk + 'w"]'); if (un) un.textContent = wUnit(d);
+    },
+    tg: el => {
+      const dk = el.dataset.dk, f = el.dataset.f, d = draft(dk);
+      if (!d) return;
+      if (f === 'mark') d.mark = d.mark === el.dataset.v ? null : el.dataset.v;
+      else d[f] = !d[f];
+      if (f === 'bw') { if (!d.bw && +d.w < 0) d.w = ''; const box = $('[data-box="' + dk + '"]'), s = sess(viewSid()), e = s.entries.find(x => x.id === (dk === 'edit' ? UI.edit.eid : dk)); if (box) box.outerHTML = steppersHTML(dk, d, e.target); }
+      $$('[data-tg="' + dk + '"] [data-a="tg"]').forEach(b => { const ff = b.dataset.f; b.setAttribute('aria-pressed', ff === 'mark' ? String(d.mark === b.dataset.v) : String(!!d[ff])); });
+    },
+    painOpen: el => { const { e } = entryOf(el); UI.painOpen = UI.painOpen === e.id ? null : e.id; UI.noteOpen = null; UI.cur = curKey(sess(viewSid())); refresh(); },
+    painSet: el => { const { e } = entryOf(el); e.pain = el.dataset.v === '' ? null : +el.dataset.v; UI.painOpen = null; save(); refresh(); },
+    noteOpen: el => { const { e } = entryOf(el); UI.noteOpen = UI.noteOpen === e.id ? null : e.id; UI.painOpen = null; refresh(); const n = $('#note-' + e.id); if (n) n.focus(); },
+    noteSave: el => { const { e } = entryOf(el); e.note = ($('#note-' + e.id).value || '').trim(); UI.noteOpen = null; save(); refresh(); },
+    logSet: el => logSet(el),
+    logTyped: el => logTyped(el),
+    sameAll: el => {
+      const { s, e } = entryOf(el), h = lastWorking(e.name, { exclude: s.id, before: s.date });
+      if (!h) return;
+      e.sets.push(...C.working(h.e.sets).map(x => Object.assign({}, x, { mark: null })));
+      afterLog(s, e);
+    },
+    typedMode: () => { DB.settings.typed = !DB.settings.typed; save(); refresh(); },
+    editSet: el => { const { e } = entryOf(el); editSetSheet(e.id, +el.dataset.i); },
+    saveSet: () => {
+      const s = sess(viewSid()), e = s.entries.find(x => x.id === UI.edit.eid), st = draftToSet(UI.edit.d);
+      if (!st) { toast('Enter an amount first'); return; }
+      e.sets[UI.edit.i] = st; delete UI.drafts[e.id]; save(); closeSheet(); refresh();
+    },
+    delSet: () => {
+      const s = sess(viewSid()), e = s.entries.find(x => x.id === UI.edit.eid), i = UI.edit.i, removed = e.sets.splice(i, 1)[0];
+      delete UI.drafts[e.id]; save(); closeSheet(); refresh();
+      toast('Set deleted', { label: 'Undo', fn: () => { e.sets.splice(i, 0, removed); delete UI.drafts[e.id]; save(); refresh(); } });
+    },
+    skipRest: () => { UI.rest = null; tick(); },
+    exMenu: el => { const { e } = entryOf(el); exSheet(e.name, e.id); },
+    removeEntry: el => {
+      const s = sess(viewSid()), e = s.entries.find(x => x.id === el.dataset.e);
+      if (e.sets.length && !confirm('Remove ' + e.name + ' and its ' + plural(e.sets.length, 'set') + ' from this workout?')) return;
+      s.entries = s.entries.filter(x => x !== e); save(); closeSheet(); refresh();
+    },
+    wu: el => { const s = sess(viewSid()), i = +el.dataset.i; s.warmup.done[i] = !s.warmup.done[i]; save(); const all = s.warmup.items.every((_, k) => s.warmup.done[k]); refresh(); if (!all) $('#warmup').open = true; },
+    wuAll: () => { const s = sess(viewSid()); s.warmup.items.forEach((_, i) => { s.warmup.done[i] = true; }); save(); refresh(); },
+    addEx: () => addExSheet(),
+    axPick: el => { $('#axName').value = el.dataset.n; fillAx(); },
+    axAdd,
+    finish: () => finishSheet(),
+    finishGo,
+    discard: () => {
+      if (!confirm('Discard this whole workout?')) return;
+      DB.sessions = DB.sessions.filter(s => s.id !== DB.activeSession);
+      DB.activeSession = null; UI.rest = null; save(); wake(false); closeSheet(); render(); window.scrollTo(0, 0); toast('Workout discarded');
+    },
+
+    /* plans */
+    usePlan: el => { DB.activePlan = el.dataset.p; save(); refresh(); toast('Using ' + PL().title); },
+    editPlan: el => planEditor(el.dataset.p),
+    newPlan: () => planEditor(null, TEMPLATE_PLAN, true),
+    templatePlan: () => planEditor(null, TEMPLATE_PLAN, true),
+    pastePlan: () => planEditor(null, '', true, true),
+    pasteClip: async () => {
+      try { const t = await navigator.clipboard.readText(); if (t) { $('#planText').value = t; checkPlanText(); } else toast('Clipboard is empty'); }
+      catch (e) { toast('Tap in the box and paste instead'); $('#planText').focus(); }
+    },
+    dupPlan: el => { const p = DB.plans.find(x => x.id === el.dataset.p); closeSheet(); planEditor(null, p.text.replace(/^#\s+(.+)$/m, '# $1 (copy)'), true); },
+    importPlan: () => pickFile('.txt,.md,text/plain', text => planEditor(null, text, true)),
+    exportPlan: () => { const P = PL(); shareFile(P.title.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '.txt', plan().text, 'text/plain'); },
+    savePlan,
+    delPlan: el => {
+      if (!confirm('Delete this plan? Your workout history stays.')) return;
+      DB.plans = DB.plans.filter(p => p.id !== el.dataset.p);
+      if (!DB.plans.some(p => p.id === DB.activePlan)) DB.activePlan = DB.plans.length ? DB.plans[0].id : null;
+      save(); closeSheet(); render();
+    },
+    unpark: el => { const pl = plan(); pl.parked = pl.parked.filter(n => C.norm(n) !== C.norm(el.dataset.n)); save(); refresh(); },
+
+    /* settings */
+    unit: el => {
+      const S = DB.settings, u = el.dataset.u;
+      if (S.unit === u) return;
+      if (S.inc === (S.unit === 'lb' ? 5 : 2.5)) S.inc = u === 'lb' ? 5 : 2.5;
+      S.unit = u; save(); refresh(); toast('Now in ' + u + ' — past numbers aren’t converted', null, 3500);
+    },
+    backup: () => doBackup(),
+    copyBackup: async () => { await copyText(backupText()); markBackedUp(); toast('Backup copied — paste it into Notes'); refresh(); },
+    restore: () => doRestore(),
+    csv: () => shareFile('gymlog-' + today() + '.csv', csvText(), 'text/csv'),
+    wipe: () => {
+      if (!confirm('Erase all workouts, plans and settings on this phone?')) return;
+      if (!confirm('Really? Only a backup file can bring it back.')) return;
+      localStorage.removeItem(KEY); load(); planCache.clear(); Object.assign(UI, { editSid: null, tab: 'today' }); save(); render(); toast('Erased');
+    }
+  };
+
+  /* ====================== events ====================== */
+  document.addEventListener('click', ev => {
+    const k = ev.target.closest('[data-k]');
+    if (k) { insertKey(k); return; }
+    const el = ev.target.closest('[data-a]');
+    if (!el) return;
+    const fn = A[el.dataset.a];
+    if (fn) { ev.preventDefault(); fn(el, ev); }
+  });
+  document.addEventListener('mousedown', ev => { if (ev.target.closest('[data-k]')) ev.preventDefault(); });
+  document.addEventListener('input', ev => {
+    const t = ev.target;
+    if (t.classList.contains('st-val')) {
+      const d = draft(t.dataset.dk);
+      if (!d) return;
+      const clean = t.value.replace(',', '.').replace(t.dataset.f === 'amt' ? /[^\d.]/g : /[^\d.-]/g, '');
+      if (clean !== t.value) t.value = clean;
+      const v = parseFloat(clean);
+      d[t.dataset.f] = clean === '' || isNaN(v) ? '' : v;
+      if (t.dataset.f === 'w') { const un = $('[data-unit="' + t.dataset.dk + 'w"]'); if (un) un.textContent = wUnit(d); }
+    } else if (t.classList.contains('lin')) { const { e } = entryOf(t); if (e) echo(e); }
+    else if (t.id === 'exSearch') { UI.histQuery = t.value; fillExList(); }
+    else if (t.id === 'axName') fillAx();
+  });
+  document.addEventListener('focusin', ev => { if (ev.target.classList && ev.target.classList.contains('st-val')) setTimeout(() => ev.target.select(), 0); });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter') return;
+    const t = ev.target;
+    if (t.classList && t.classList.contains('lin')) { ev.preventDefault(); logTyped(t); }
+    else if (t.classList && t.classList.contains('st-val')) { ev.preventDefault(); t.blur(); }
+    else if (t.id && t.id.startsWith('note-')) { ev.preventDefault(); A.noteSave(t); }
+    else if (t.id === 'axName' || t.id === 'axTarget') { ev.preventDefault(); axAdd(); }
+  });
+  document.addEventListener('change', ev => {
+    const t = ev.target, ch = t.dataset && t.dataset.ch;
+    if (!ch) return;
+    const S = DB.settings, pl = plan();
+    if (ch === 'inc') { const v = parseFloat(t.value); if (v >= 0) S.inc = v; }
+    else if (ch === 'wake') { S.wake = t.checked; if (!t.checked) wake(false); }
+    else if (ch === 'beep') { S.beep = t.checked; if (t.checked) { unlockAudio(); beep(); } }
+    else if (ch === 'typed') { S.typed = t.checked; }
+    else if (ch === 'exInc') { const v = parseFloat(t.value); if (v >= 0) setExInfo(t.dataset.n, { inc: v }); }
+    else if (ch === 'start') { pl.start = t.value || null; save(); refresh(); return; }
+    else if (ch === 'flag') { pl.flags[t.dataset.id] = t.checked; save(); refresh(); return; }
+    else if (ch === 'park') {
+      const n = t.dataset.n;
+      pl.parked = pl.parked.filter(x => C.norm(x) !== C.norm(n));
+      if (t.checked) pl.parked.push(n);
+      toast(t.checked ? 'Parked — left out of new workouts' : 'Back in the plan');
+    }
+    save();
+    if (!sheetOpen()) refresh();
+  });
+
+  /* ====================== help & template ====================== */
+  const SHORTHAND_HELP = [
+    '12@40            12 reps at 40',
+    '12@40, 12, 11    no @ = same weight as the set before',
+    '12@40x3          3 sets of 12 at 40',
+    '10@35/s          per side',
+    '8@bw  8@bw+25    bodyweight / plus 25',
+    '10@bw-40         assisted (bodyweight minus 40)',
+    '45s  :45  1:30   holds',
+    '30m@50           distance (carries)',
+    '12@60kg          another unit for one set',
+    'w5@95            warm-up set',
+    '11!   12~        to failure / easy',
+    'p3               pain 3/10',
+    '// note          note for the exercise'
+  ].join('\n');
+  const PLAN_HELP = [
+    'A plan is plain text. Edit it here, or export it, change',
+    'it anywhere (or ask Claude to), and import it again.',
+    '',
+    '# Plan title',
+    '> one-line description',
+    'rest: 90               seconds of rest after a superset round',
+    'pain-ok: 3             pain above this gets flagged',
+    'pain-note: text        shown with flagged pain',
+    'pain-month: text       shown when pain lasts a month',
+    'effort: week 1 | text  effort cue from that week on',
+    'unlock: id | label | week 5 | condition',
+    'count: label | words | 4 | id: 6   weekly sets of matching lifts',
+    'test: id | label | how | a = meaning | b = meaning',
+    'avoid: lift, lift      warns when you add one',
+    'allow-first: lift      first lift to bring back',
+    'urgent: text           red box at the top of the Plan tab',
+    '',
+    '## Day A               headings starting “Day” are workouts',
+    '1  Leg press | 3x8-12 | cue text',
+    '2a Bench / Machine press | 3x8-12   a/b = superset, / = either',
+    '2b Row | 3x10-12',
+    '3  Curl | 2x10-15 | id: 3x10-15     changes once unlocked',
+    '4  Extra lift | 3x12 | if id        only once unlocked',
+    '5  Carry | 3x30m                    also 3x30s, 2x10/side',
+    '',
+    '## Warm-up [warmup]    checklist at the start of workouts',
+    'Bird dog | 6 / side',
+    '',
+    '## Daily [daily]       checklist on the Today screen',
+    'Walk | 20 min | x2                  tick twice a day',
+    'Stretch | 2 x 30 s | if testid=a    only for that answer',
+    '',
+    '## Anything else       shown as reading text',
+    '- bullet with **bold**',
+    '',
+    'History is matched by exercise name, so keep names the',
+    'same across plans to keep your “last time” numbers.'
+  ].join('\n');
+  const TEMPLATE_PLAN = [
+    '# Full Body Starter',
+    '> 2 days a week · about 45 minutes · an example to edit or replace',
+    '',
+    'rest: 90',
+    'pain-ok: 3',
+    'effort: week 1 | Stop each set with ~3 reps left',
+    'effort: week 5 | Stop each set with 1–2 reps left',
+    'unlock: extra | A third set of arm work | week 5 | Only if the first four weeks felt good.',
+    'count: Arm sets | curl, pushdown | 4 | extra: 6',
+    '',
+    '## Warm-up [warmup]',
+    'Easy bike or walk | 5 min',
+    'Bird dog | 6 / side',
+    'Band pull-aparts | 2 × 15',
+    '',
+    '## Day A',
+    '1  Leg press / Goblet squat | 3x8-12 | Control the way down',
+    '2a DB bench press | 3x8-12',
+    '2b Seated cable row | 3x10-12',
+    '3  Lying leg curl | 3x10-15',
+    '4a Cable curl | 2x10-15 | extra: 3x10-15',
+    '4b Triceps pushdown | 2x10-15 | extra: 3x10-15',
+    '5  Plank | 3x30s',
+    '',
+    '## Day B',
+    '1  Bulgarian split squat | 3x8-12/leg',
+    '2a Lat pulldown | 3x8-12',
+    '2b Machine shoulder press | 3x8-12',
+    '3  Hip thrust | 3x8-12',
+    '4  Farmer carry | 3x30m',
+    '',
+    '## Daily [daily]',
+    'Walk | 20–30 min',
+    'Stretch | 5 min | x2',
+    '',
+    '## Notes',
+    '- Hit the top of the rep range on every set → add weight next time.',
+    '- Supersets (a/b): a set of a, then b, then rest.',
+    ''
+  ].join('\n');
+
+  /* ====================== boot ====================== */
+  load();
+  save();
+  render();
+  if (DB.activeSession) wake(true);
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.__gym = { get DB() { return DB; }, render, UI, A };
+})();
+
+</script>
+</body>
+</html>
