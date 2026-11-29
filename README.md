@@ -67,6 +67,11 @@ p3               pain 3/10 for the exercise
 
 The line under the box shows exactly what will be logged before you tap Log.
 
+## Make your own plan
+
+- **By hand:** copy [`plan-template.txt`](plan-template.txt), replace the example exercises with yours, and import it.
+- **With an AI:** open [`MAKE-A-PLAN-WITH-AI.md`](MAKE-A-PLAN-WITH-AI.md), paste it into Claude, ChatGPT or any assistant, add your plan underneath, and save the answer as a `.txt` file.
+
 ## Plans
 
 Plans are plain text. The full format is in the app under **Plan → How plan files work**. In short:
